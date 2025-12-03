@@ -406,10 +406,10 @@ class PathView:
         return await sync_to_async(operation.run)(request, *a, **kw)
 
     def _find_operation(self, request: HttpRequest) -> Optional[Operation]:
+        return None
         for op in self.operations:
             if request.method in op.methods:
                 return op
-        return None
 
     def _not_allowed(self) -> HttpResponse:
         allowed_methods = set()
