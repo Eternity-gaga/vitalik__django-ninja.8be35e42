@@ -319,8 +319,6 @@ class Router:
         self.api = api
         for path_view in self.path_operations.values():
             path_view.set_api_instance(self.api, self)
-        for _, router in self._routers:
-            router.set_api_instance(api, self)
 
     def urls_paths(self, prefix: str) -> Iterator[URLPattern]:
         prefix = replace_path_param_notation(prefix)
