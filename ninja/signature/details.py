@@ -284,39 +284,22 @@ def is_collection_type(annotation: Any) -> bool:
         return origin in collection_types  # TODO: I guess we should handle only list
 
 
-def detect_collection_fields(
-    args: List[FuncParam], flatten_map: Dict[str, Tuple[str, ...]]
-) -> List[str]:
+def detect_collection_fields(args: List[FuncParam], flatten_map: Dict[str,
+    Tuple[str, ...]]) ->List[str]:
     """
     Django QueryDict has values that are always lists, so we need to help django ninja to understand
     better the input parameters if it's a list or a single value
     This method detects attributes that should be treated by ninja as lists and returns this list as a result
     """
-    result = [i.alias or i.name for i in args if i.is_collection]
-
-    if flatten_map:
-        args_d = {arg.alias: arg for arg in args}
-        for path in (p for p in flatten_map.values() if len(p) > 1):
-            annotation_or_field: Any = args_d[path[0]].annotation
-            for attr in path[1:]:
-                if hasattr(annotation_or_field, "annotation"):
-                    annotation_or_field = annotation_or_field.annotation
-                annotation_or_field = next(
-                    (
-                        a
-                        for a in annotation_or_field.model_fields.values()
-                        if a.alias == attr
-                    ),
-                    annotation_or_field.model_fields.get(attr),
-                )  # pragma: no cover
-
-                annotation_or_field = getattr(
-                    annotation_or_field, "outer_type_", annotation_or_field
-                )
-
-            # if hasattr(annotation_or_field, "annotation"):
-            annotation_or_field = annotation_or_field.annotation
-
-            if is_collection_type(annotation_or_field):
-                result.append(path[-1])
-    return result
+    collection_fields = []
+    for param in args:
+        if param.is_collection:
+            # For simple (non-model) collection parameters
+            if not is_pydantic_model(param.annotation):
+                collection_fields.append(param.alias)
+            else:
+                # For model collection parameters, we need to check the flattened structure
+                for name, path in flatten_map.items():
+                    if path[0] == param.alias:
+                        collection_fields.append(name)
+    return collection_fields
