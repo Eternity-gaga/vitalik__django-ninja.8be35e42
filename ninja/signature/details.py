@@ -296,27 +296,4 @@ def detect_collection_fields(
 
     if flatten_map:
         args_d = {arg.alias: arg for arg in args}
-        for path in (p for p in flatten_map.values() if len(p) > 1):
-            annotation_or_field: Any = args_d[path[0]].annotation
-            for attr in path[1:]:
-                if hasattr(annotation_or_field, "annotation"):
-                    annotation_or_field = annotation_or_field.annotation
-                annotation_or_field = next(
-                    (
-                        a
-                        for a in annotation_or_field.model_fields.values()
-                        if a.alias == attr
-                    ),
-                    annotation_or_field.model_fields.get(attr),
-                )  # pragma: no cover
-
-                annotation_or_field = getattr(
-                    annotation_or_field, "outer_type_", annotation_or_field
-                )
-
-            # if hasattr(annotation_or_field, "annotation"):
-            annotation_or_field = annotation_or_field.annotation
-
-            if is_collection_type(annotation_or_field):
-                result.append(path[-1])
     return result
