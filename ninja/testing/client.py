@@ -108,55 +108,6 @@ class NinjaClientBase:
                 return match.func, request, match.kwargs
         raise Exception(f'Cannot resolve "{path}"')
 
-    def _build_request(
-        self, method: str, path: str, data: Dict, request_params: Any
-    ) -> Mock:
-        request = Mock()
-        request.method = method
-        request.path = path
-        request.body = ""
-        request.COOKIES = {}
-        request._dont_enforce_csrf_checks = True
-        request.is_secure.return_value = False
-        request.build_absolute_uri = build_absolute_uri
-
-        if "user" not in request_params:
-            request.user.is_authenticated = False
-
-        request.META = request_params.pop("META", {})
-        request.FILES = request_params.pop("FILES", {})
-
-        request.META.update(
-            {
-                f"HTTP_{k.replace('-', '_')}": v
-                for k, v in request_params.pop("headers", {}).items()
-            }
-        )
-        if django.VERSION[:2] > (2, 1):
-            from ninja.compatibility.request import HttpHeaders
-
-            request.headers = HttpHeaders(request.META)  # type: ignore
-
-        if isinstance(data, QueryDict):
-            request.POST = data
-        else:
-            request.POST = QueryDict(mutable=True)
-
-            if isinstance(data, (str, bytes)):
-                request_params["body"] = data
-            elif data:
-                for k, v in data.items():
-                    request.POST[k] = v
-
-        if "?" in path:
-            request.GET = QueryDict(path.split("?")[1])
-        else:
-            request.GET = QueryDict()
-
-        for k, v in request_params.items():
-            setattr(request, k, v)
-        return request
-
 
 class TestClient(NinjaClientBase):
     def _call(self, func: Callable, request: Mock, kwargs: Dict) -> "NinjaResponse":
