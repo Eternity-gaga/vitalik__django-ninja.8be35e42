@@ -32,8 +32,6 @@ class HttpBearer(HttpAuthBase, ABC):
         parts = auth_value.split(" ")
 
         if parts[0].lower() != self.openapi_scheme:
-            if settings.DEBUG:
-                logger.error(f"Unexpected auth - '{auth_value}'")
             return None
         token = " ".join(parts[1:])
         return self.authenticate(request, token)
