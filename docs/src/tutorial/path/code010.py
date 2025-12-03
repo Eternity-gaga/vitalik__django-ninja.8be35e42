@@ -8,6 +8,7 @@ class PathDate(Schema):
     day: int
 
     def value(self):
+        """TODO: Implement this function"""
         return datetime.date(self.year, self.month, self.day)
 
 
