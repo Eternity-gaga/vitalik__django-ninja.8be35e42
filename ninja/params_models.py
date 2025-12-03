@@ -91,9 +91,9 @@ class QueryModel(ParamModel):
 
 class PathModel(ParamModel):
     @classmethod
-    def get_request_data(
-        cls, request: HttpRequest, api: "NinjaAPI", path_params: DictStrAny
-    ) -> Optional[DictStrAny]:
+    def get_request_data(cls, request: HttpRequest, api: 'NinjaAPI',
+        path_params: DictStrAny) ->Optional[DictStrAny]:
+        """TODO: Implement this function"""
         return path_params
 
 
