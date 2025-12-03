@@ -269,18 +269,6 @@ class AsyncOperation(Operation):
         super().__init__(*args, **kwargs)
         self.is_async = True
 
-    async def run(self, request: HttpRequest, **kw: Any) -> HttpResponseBase:  # type: ignore
-        error = await self._run_checks(request)
-        if error:
-            return error
-        try:
-            temporal_response = self.api.create_temporal_response(request)
-            values = self._get_values(request, kw, temporal_response)
-            result = await self.view_func(request, **values)
-            return self._result_to_response(request, result, temporal_response)
-        except Exception as e:
-            return self.api.on_exception(request, e)
-
     async def _run_checks(self, request: HttpRequest) -> Optional[HttpResponse]:  # type: ignore
         "Runs security checks for each operation"
         # auth:
@@ -296,6 +284,18 @@ class AsyncOperation(Operation):
                 return error
 
         return None
+
+    async def run(self, request: HttpRequest, **kw: Any) -> HttpResponseBase:  # type: ignore
+        error = await self._run_checks(request)
+        if error:
+            return error
+        try:
+            temporal_response = self.api.create_temporal_response(request)
+            values = self._get_values(request, kw, temporal_response)
+            result = await self.view_func(request, **values)
+            return self._result_to_response(request, result, temporal_response)
+        except Exception as e:
+            return self.api.on_exception(request, e)
 
     async def _run_authentication(self, request: HttpRequest) -> Optional[HttpResponse]:  # type: ignore
         for callback in self.auth_callbacks:
