@@ -65,12 +65,6 @@ class HttpBasicAuth(HttpAuthBase, ABC):  # TODO: maybe HttpBasicAuthBase
             return None
         return self.authenticate(request, username, password)
 
-    @abstractmethod
-    def authenticate(
-        self, request: HttpRequest, username: str, password: str
-    ) -> Optional[Any]:
-        pass  # pragma: no cover
-
     def decode_authorization(self, value: str) -> Tuple[str, str]:
         parts = value.split(" ")
         if len(parts) == 1:
