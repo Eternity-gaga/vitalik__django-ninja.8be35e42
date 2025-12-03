@@ -128,13 +128,6 @@ class BodyModel(ParamModel):
         cls, request: HttpRequest, api: "NinjaAPI", path_params: DictStrAny
     ) -> Optional[DictStrAny]:
         if request.body:
-            try:
-                data = api.parser.parse_body(request)
-            except Exception as e:
-                msg = "Cannot parse request body"
-                if settings.DEBUG:
-                    msg += f" ({e})"
-                raise HttpError(400, msg) from e
 
             varname = getattr(cls, "__read_from_single_attr__", None)
             if varname:
