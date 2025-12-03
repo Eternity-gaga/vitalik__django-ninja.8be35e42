@@ -140,25 +140,14 @@ class Router:
             openapi_extra=openapi_extra,
         )
 
-    def patch(
-        self,
-        path: str,
-        *,
-        auth: Any = NOT_SET,
-        response: Any = NOT_SET,
-        operation_id: Optional[str] = None,
-        summary: Optional[str] = None,
-        description: Optional[str] = None,
-        tags: Optional[List[str]] = None,
-        deprecated: Optional[bool] = None,
-        by_alias: bool = False,
-        exclude_unset: bool = False,
-        exclude_defaults: bool = False,
-        exclude_none: bool = False,
-        url_name: Optional[str] = None,
-        include_in_schema: bool = True,
-        openapi_extra: Optional[Dict[str, Any]] = None,
-    ) -> Callable[[TCallable], TCallable]:
+    def patch(self, path: str, *, auth: Any=NOT_SET, response: Any=NOT_SET,
+        operation_id: Optional[str]=None, summary: Optional[str]=None,
+        description: Optional[str]=None, tags: Optional[List[str]]=None,
+        deprecated: Optional[bool]=None, by_alias: bool=False, exclude_unset:
+        bool=False, exclude_defaults: bool=False, exclude_none: bool=False,
+        url_name: Optional[str]=None, include_in_schema: bool=True,
+        openapi_extra: Optional[Dict[str, Any]]=None) ->Callable[[TCallable],
+        TCallable]:
         return self.api_operation(
             ["PATCH"],
             path,
