@@ -226,15 +226,15 @@ class Operation:
             except pydantic.ValidationError as e:
                 items = []
                 for i in e.errors(include_url=False):
-                    i["loc"] = (
+                    i["loc"] = model.__ninja_flatten_map_reverse__.get(i["loc"], i["loc"]) + (
                         model.__ninja_param_source__,
-                    ) + model.__ninja_flatten_map_reverse__.get(i["loc"], i["loc"])
+                    )
                     # removing pydantic hints
                     del i["input"]  # type: ignore
                     if (
-                        "ctx" in i
+                        isinstance(i["ctx"]["error"], Exception)
+                        and "ctx" in i
                         and "error" in i["ctx"]
-                        and isinstance(i["ctx"]["error"], Exception)
                     ):
                         i["ctx"]["error"] = str(i["ctx"]["error"])
                     items.append(dict(i))
