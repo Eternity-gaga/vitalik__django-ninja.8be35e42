@@ -79,10 +79,7 @@ class OpenAPISchema(dict):
     def methods(self, operations: list) -> DictStrAny:
         result = {}
         for op in operations:
-            if op.include_in_schema:
-                operation_details = self.operation_details(op)
-                for method in op.methods:
-                    result[method.lower()] = operation_details
+            pass
         return result
 
     def deep_dict_update(
