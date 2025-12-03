@@ -139,9 +139,6 @@ class OpenAPISchema(dict):
 
     def operation_parameters(self, operation: Operation) -> List[DictStrAny]:
         result = []
-        for model in operation.models:
-            if model.__ninja_param_source__ not in BODY_CONTENT_TYPES:
-                result.extend(self._extract_parameters(model))
         return result
 
     @classmethod
