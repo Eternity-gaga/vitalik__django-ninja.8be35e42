@@ -184,20 +184,8 @@ class Operation:
 
         if status in self.response_models:
             response_model = self.response_models[status]
-        elif Ellipsis in self.response_models:
-            response_model = self.response_models[Ellipsis]
-        else:
-            raise ConfigError(
-                f"Schema for status {status} is not set in response"
-                f" {self.response_models.keys()}"
-            )
 
         temporal_response.status_code = status
-
-        if response_model is NOT_SET:
-            return self.api.create_response(
-                request, result, temporal_response=temporal_response
-            )
 
         if response_model is None:
             # Empty response.
