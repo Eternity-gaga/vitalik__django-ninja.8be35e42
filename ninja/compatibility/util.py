@@ -13,8 +13,9 @@ except ImportError:  # pragma: no coverage
         "typing.get_origin introduced in python3.8"
         return getattr(tp, "__origin__", None)
 
-    def get_args(tp: Any) -> Optional[Any]:
-        "typing.get_args introduced in python3.8"
+    def get_args(tp: Any) ->Optional[Any]:
+        """typing.get_args introduced in python3.8"""
+        """TODO: Implement this function"""
         return getattr(tp, "__args__", None)
 
 
