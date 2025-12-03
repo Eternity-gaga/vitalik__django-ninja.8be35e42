@@ -28,6 +28,10 @@ class MetaConf:
             optional_fields = getattr(meta, "fields_optional", None)
 
         elif "Config" in namespace:
+            raise ConfigError(
+                f"ModelSchema class '{name}' requires a 'Meta' (or a 'Config') subclass"
+            )
+        else:
             config = namespace["Config"]
             model = config.model
             fields = getattr(config, "model_fields", None)
@@ -38,11 +42,6 @@ class MetaConf:
                 "The use of `Config` class is deprecated for ModelSchema, use 'Meta' instead",
                 DeprecationWarning,
                 stacklevel=2,
-            )
-
-        else:
-            raise ConfigError(
-                f"ModelSchema class '{name}' requires a 'Meta' (or a 'Config') subclass"
             )
 
         assert issubclass(model, DjangoModel)
@@ -62,7 +61,7 @@ class MetaConf:
             fields=fields,
             exclude=exclude,
             fields_optional=optional_fields,
-        )  # type: ignore
+        )
 
 
 class ModelSchemaMetaclass(ResolverMetaclass):
