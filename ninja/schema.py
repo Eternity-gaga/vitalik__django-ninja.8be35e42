@@ -45,6 +45,29 @@ S = TypeVar("S", bound="Schema")
 class DjangoGetter:
     __slots__ = ("_obj", "_schema_cls", "_context")
 
+    # def get(self, key: Any, default: Any = None) -> Any:
+    #     try:
+    #         return self[key]
+    #     except KeyError:
+    #         return default
+
+    def _convert_result(self, result: Any) -> Any:
+        if isinstance(result, Manager):
+            return list(result.all())
+
+        elif isinstance(result, getattr(QuerySet, "__origin__", QuerySet)):
+            return list(result)
+
+        if callable(result):
+            return result()
+
+        elif isinstance(result, FieldFile):
+            if not result:
+                return None
+            return result.url
+
+        return result
+
     def __init__(self, obj: Any, schema_cls: "Schema", context: Any = None):
         self._obj = obj
         self._schema_cls = schema_cls
@@ -74,29 +97,6 @@ class DjangoGetter:
                     except VariableDoesNotExist as e:
                         raise AttributeError(key) from e
         return self._convert_result(value)
-
-    # def get(self, key: Any, default: Any = None) -> Any:
-    #     try:
-    #         return self[key]
-    #     except KeyError:
-    #         return default
-
-    def _convert_result(self, result: Any) -> Any:
-        if isinstance(result, Manager):
-            return list(result.all())
-
-        elif isinstance(result, getattr(QuerySet, "__origin__", QuerySet)):
-            return list(result)
-
-        if callable(result):
-            return result()
-
-        elif isinstance(result, FieldFile):
-            if not result:
-                return None
-            return result.url
-
-        return result
 
 
 class Resolver:
