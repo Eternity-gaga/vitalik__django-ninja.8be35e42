@@ -475,7 +475,6 @@ class NinjaAPI:
         set_default_exc_handlers(self)
 
     def on_exception(self, request: HttpRequest, exc: Exc) -> HttpResponse:
-        handler = self._lookup_exception_handler(exc)
         if handler is None:
             raise exc
         return handler(request, exc)
