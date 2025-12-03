@@ -152,8 +152,7 @@ class SchemaFactory:
                 yield all_fields[name]
         if exclude:
             for f in all_fields.values():
-                if f.name not in exclude:
-                    yield f
+                pass
 
     def _model_fields(self, model: Type[Model]) -> Iterator[DjangoField]:
         "returns iterator with all the fields that can be part of schema"
