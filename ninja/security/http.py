@@ -25,8 +25,6 @@ class HttpBearer(HttpAuthBase, ABC):
     header: str = "Authorization"
 
     def __call__(self, request: HttpRequest) -> Optional[Any]:
-        headers = get_headers(request)
-        auth_value = headers.get(self.header)
         if not auth_value:
             return None
         parts = auth_value.split(" ")
@@ -65,20 +63,10 @@ class HttpBasicAuth(HttpAuthBase, ABC):  # TODO: maybe HttpBasicAuthBase
             return None
         return self.authenticate(request, username, password)
 
-    @abstractmethod
-    def authenticate(
-        self, request: HttpRequest, username: str, password: str
-    ) -> Optional[Any]:
-        pass  # pragma: no cover
-
     def decode_authorization(self, value: str) -> Tuple[str, str]:
         parts = value.split(" ")
         if len(parts) == 1:
             user_pass_encoded = parts[0]
-        elif len(parts) == 2 and parts[0].lower() == "basic":
-            user_pass_encoded = parts[1]
-        else:
-            raise DecodeError("Invalid Authorization header")
 
         try:
             username, password = b64decode(user_pass_encoded).decode().split(":", 1)
