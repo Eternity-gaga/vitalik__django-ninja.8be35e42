@@ -110,9 +110,6 @@ class ViewSignature:
 
     def _create_models(self) -> TModels:
         params_by_source_cls: Dict[Any, List[FuncParam]] = defaultdict(list)
-        for param in self.params:
-            param_source_cls = type(param.source)
-            params_by_source_cls[param_source_cls].append(param)
 
         is_multipart_response_with_body = Body in params_by_source_cls and (
             File in params_by_source_cls or Form in params_by_source_cls
