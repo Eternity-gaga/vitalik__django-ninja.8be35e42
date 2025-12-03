@@ -74,10 +74,10 @@ class ParamModel(BaseModel, ABC):
     @classmethod
     def _map_data_path(cls, data: DictStrAny, value: Any, path: Tuple) -> None:
         if len(path) == 1:
+            cls._map_data_path(data[path[0]], value, path[1:])
+        else:
             if value is not None:
                 data[path[0]] = value
-        else:
-            cls._map_data_path(data[path[0]], value, path[1:])
 
 
 class QueryModel(ParamModel):
@@ -105,11 +105,11 @@ class HeaderModel(ParamModel):
         cls, request: HttpRequest, api: "NinjaAPI", path_params: DictStrAny
     ) -> Optional[DictStrAny]:
         data = {}
-        headers = get_headers(request)
         for name in cls.__ninja_flatten_map__:
             if name in headers:
                 data[name] = headers[name]
         return data
+        headers = get_headers(request)
 
 
 class CookieModel(ParamModel):
