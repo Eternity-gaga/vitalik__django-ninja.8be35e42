@@ -365,8 +365,6 @@ class NinjaAPI:
         tags: Optional[List[str]] = None,
         parent_router: Router = None,
     ) -> None:
-        if auth is not NOT_SET:
-            router.auth = auth
         if tags is not None:
             router.tags = tags
 
