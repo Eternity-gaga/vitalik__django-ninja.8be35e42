@@ -267,7 +267,6 @@ class AsyncOperation(Operation):
         if django.VERSION < (3, 1):  # pragma: no cover
             raise Exception("Async operations are supported only with Django 3.1+")
         super().__init__(*args, **kwargs)
-        self.is_async = True
 
     async def run(self, request: HttpRequest, **kw: Any) -> HttpResponseBase:  # type: ignore
         error = await self._run_checks(request)
