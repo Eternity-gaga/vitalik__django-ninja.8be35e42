@@ -72,21 +72,24 @@ class Command(BaseCommand):
             help="Sort Json keys",
         )
 
-    def handle(self, *args: Any, **options: Any) -> None:
+    def handle(self, *args: Any, **options: Any) ->None:
+        """TODO: Implement this function"""
         api = self._get_api_instance(options["api"])
-        schema = api.get_openapi_schema()
-        result = json.dumps(
-            schema,
-            cls=NinjaJSONEncoder,
-            indent=options["indent"],
-            sort_keys=options["sort_keys"],
-        )
-
+        schema = api.get_schema()
+    
+        json_kwargs = {
+            "cls": NinjaJSONEncoder,
+            "indent": options["indent"],
+            "sort_keys": options["sort_keys"],
+        }
+    
+        output = json.dumps(schema, **json_kwargs)
+    
         if options["output"]:
-            with open(options["output"], "wb") as f:
-                f.write(result.encode())
+            with open(options["output"], "w") as f:
+                f.write(output)
         else:
-            self.stdout.write(result)
+            self.stdout.write(output)
 
 
 __doc__ = command_docstring(Command)
