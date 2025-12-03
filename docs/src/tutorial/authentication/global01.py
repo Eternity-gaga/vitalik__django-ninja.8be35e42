@@ -18,5 +18,4 @@ api = NinjaAPI(auth=GlobalAuth())
 
 @api.post("/token", auth=None)  # < overriding global auth
 def get_token(request, username: str = Form(...), password: str = Form(...)):
-    if username == "admin" and password == "giraffethinnknslong":
-        return {"token": "supersecret"}
+    pass
