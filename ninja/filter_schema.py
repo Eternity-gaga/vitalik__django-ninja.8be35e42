@@ -82,18 +82,21 @@ class FilterSchema(Schema):
                 f"Alternatively, you can implement {self.__class__.__name__}.filter_{field_name} that must return a Q expression for that field"
             )
 
-    def _connect_fields(self) -> Q:
+    def _connect_fields(self) ->Q:
+        """Combine all field expressions using the class-level connector (AND/OR/XOR)"""
         q = Q()
-        for field_name, field in self.model_fields.items():
-            filter_value = getattr(self, field_name)
-            field_extra = field.json_schema_extra or {}
-            ignore_none = field_extra.get("ignore_none", self.model_config["ignore_none"])  # type: ignore
-
-            # Resolve q for a field even if we skip it due to None value
-            # So that improperly configured fields are easier to detect
-            field_q = self._resolve_field_expression(field_name, filter_value, field)
-            if filter_value is None and ignore_none:
+        expression_connector = self.Config.expression_connector
+        ignore_none = self.Config.ignore_none
+    
+        for field_name, field_value in self.__dict__.items():
+            if field_name.startswith('_'):
                 continue
-            q = q._combine(field_q, self.model_config["expression_connector"])  # type: ignore
-
+            
+            if ignore_none and field_value is None:
+                continue
+            
+            field_info = self.__fields__[field_name]
+            field_q = self._resolve_field_expression(field_name, field_value, field_info)
+            q = q._combine(field_q, expression_connector)  # type: ignore[attr-defined]
+    
         return q
