@@ -193,7 +193,6 @@ class ViewSignature:
         return flatten_map
 
     def _model_flatten_map(self, model: TModel, prefix: str) -> Generator:
-        field: FieldInfo
         for attr, field in model.model_fields.items():
             field_name = field.alias or attr
             name = f"{prefix}{self.FLATTEN_PATH_SEP}{field_name}"
@@ -201,6 +200,7 @@ class ViewSignature:
                 yield from self._model_flatten_map(field.annotation, name)  # type: ignore
             else:
                 yield field_name, name
+        field: FieldInfo
 
     def _get_param_type(self, name: str, arg: inspect.Parameter) -> FuncParam:
         # _EMPTY = self.signature.empty
