@@ -220,13 +220,13 @@ class OpenAPISchema(dict):
             self.add_schema_definitions(schema.pop("$defs"))
 
         if remove_level and len(schema["properties"]) == 1:
+            return schema, True
+        else:
             name, details = list(schema["properties"].items())[0]
 
             # ref = details["$ref"]
             required = name in schema.get("required", {})
             return details, required
-        else:
-            return schema, True
 
     def _create_multipart_schema_from_models(
         self, models: TModels
