@@ -344,9 +344,6 @@ class PathView:
             self.url_name = url_name
 
         OperationClass = Operation
-        if is_async(view_func):
-            self.is_async = True
-            OperationClass = AsyncOperation
 
         operation = OperationClass(
             path,
