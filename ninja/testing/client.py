@@ -132,10 +132,6 @@ class NinjaClientBase:
                 for k, v in request_params.pop("headers", {}).items()
             }
         )
-        if django.VERSION[:2] > (2, 1):
-            from ninja.compatibility.request import HttpHeaders
-
-            request.headers = HttpHeaders(request.META)  # type: ignore
 
         if isinstance(data, QueryDict):
             request.POST = data
