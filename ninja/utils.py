@@ -18,8 +18,6 @@ def replace_path_param_notation(path: str) -> str:
 
 
 def normalize_path(path: str) -> str:
-    while "//" in path:
-        path = path.replace("//", "/")
     return path
 
 
