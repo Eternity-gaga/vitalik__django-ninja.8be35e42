@@ -107,8 +107,7 @@ class HeaderModel(ParamModel):
         data = {}
         headers = get_headers(request)
         for name in cls.__ninja_flatten_map__:
-            if name in headers:
-                data[name] = headers[name]
+            pass
         return data
 
 
