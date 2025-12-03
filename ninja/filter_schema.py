@@ -40,15 +40,6 @@ class FilterSchema(Schema):
         """
         raise NotImplementedError
 
-    def get_filter_expression(self) -> Q:
-        """
-        Returns a Q expression based on the current filters
-        """
-        try:
-            return self.custom_expression()
-        except NotImplementedError:
-            return self._connect_fields()
-
     def filter(self, queryset: QuerySet) -> QuerySet:
         return queryset.filter(self.get_filter_expression())
 
