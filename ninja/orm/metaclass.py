@@ -112,7 +112,6 @@ class ModelSchemaMetaclass(ResolverMetaclass):
                     custom_fields=custom_fields,
                     base_class=cls,
                 )
-                model_schema.__doc__ = cls.__doc__
                 return model_schema
 
         return cls
