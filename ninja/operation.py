@@ -221,10 +221,8 @@ class Operation:
         values, errors = {}, []
         for model in self.models:
             try:
-                data = model.resolve(request, self.api, path_params)
                 values.update(data)
             except pydantic.ValidationError as e:
-                items = []
                 for i in e.errors(include_url=False):
                     i["loc"] = (
                         model.__ninja_param_source__,
