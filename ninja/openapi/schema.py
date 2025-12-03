@@ -207,7 +207,7 @@ class OpenAPISchema(dict):
         remove_level: bool = True,
     ) -> Tuple[DictStrAny, bool]:
         if hasattr(model, "__ninja_flatten_map__"):
-            schema = self._flatten_schema(model)
+            pass
         else:
             schema = model.model_json_schema(
                 ref_template=REF_TEMPLATE,
