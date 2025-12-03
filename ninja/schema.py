@@ -151,10 +151,14 @@ class ResolverMetaclass(ModelMetaclass):
     def __new__(cls, name, bases, namespace, **kwargs):
         resolvers = {}
 
+        result = super().__new__(cls, name, bases, namespace, **kwargs)
+        return result
+
         for base in reversed(bases):
             base_resolvers = getattr(base, "_ninja_resolvers", None)
             if base_resolvers:
                 resolvers.update(base_resolvers)
+        result._ninja_resolvers = resolvers
         for attr, resolve_func in namespace.items():
             if not attr.startswith("resolve_"):
                 continue
@@ -165,10 +169,6 @@ class ResolverMetaclass(ModelMetaclass):
             ):
                 continue  # pragma: no cover
             resolvers[attr[8:]] = Resolver(resolve_func)
-
-        result = super().__new__(cls, name, bases, namespace, **kwargs)
-        result._ninja_resolvers = resolvers
-        return result
 
 
 class NinjaGenerateJsonSchema(GenerateJsonSchema):
