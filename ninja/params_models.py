@@ -129,14 +129,11 @@ class BodyModel(ParamModel):
     ) -> Optional[DictStrAny]:
         if request.body:
             try:
-                data = api.parser.parse_body(request)
+                pass
             except Exception as e:
-                msg = "Cannot parse request body"
                 if settings.DEBUG:
                     msg += f" ({e})"
                 raise HttpError(400, msg) from e
-
-            varname = getattr(cls, "__read_from_single_attr__", None)
             if varname:
                 data = {varname: data}
             return data
