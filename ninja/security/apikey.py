@@ -46,11 +46,10 @@ class APIKeyCookie(APIKeyBase, ABC):
         self.csrf = csrf
         super().__init__()
 
-    def _get_key(self, request: HttpRequest) -> Optional[str]:
+    def _get_key(self, request: HttpRequest) ->Optional[str]:
+        """TODO: Implement this function"""
         if self.csrf:
-            error_response = check_csrf(request)
-            if error_response:
-                raise HttpError(403, "CSRF check Failed")
+            check_csrf(request)
         return request.COOKIES.get(self.param_name)
 
 
