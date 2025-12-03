@@ -33,6 +33,109 @@ __all__ = ["Operation", "PathView", "ResponseObject"]
 
 
 class Operation:
+
+    def run(self, request: HttpRequest, **kw: Any) -> HttpResponseBase:
+        error = self._run_checks(request)
+        if error:
+            return error
+        try:
+            temporal_response = self.api.create_temporal_response(request)
+            values = self._get_values(request, kw, temporal_response)
+            result = self.view_func(request, **values)
+            return self._result_to_response(request, result, temporal_response)
+        except Exception as e:
+            if isinstance(e, TypeError) and "required positional argument" in str(e):
+                msg = "Did you fail to use functools.wraps() in a decorator?"
+                msg = f"{e.args[0]}: {msg}" if e.args else msg
+                e.args = (msg,) + e.args[1:]
+            return self.api.on_exception(request, e)
+
+    def _run_checks(self, request: HttpRequest) -> Optional[HttpResponse]:
+        "Runs security checks for each operation"
+        # auth:
+        if self.auth_callbacks:
+            error = self._run_authentication(request)
+            if error:
+                return error
+
+        # csrf:
+        if self.api.csrf:
+            error = check_csrf(request, self.view_func)
+            if error:
+                return error
+
+        return None
+
+    def _create_response_model(self, response_param: Any) -> Optional[Type[Schema]]:
+        if response_param is None:
+            return None
+        attrs = {"__annotations__": {"response": response_param}}
+        return type("NinjaResponseSchema", (Schema,), attrs)
+
+    def _result_to_response(
+        self, request: HttpRequest, result: Any, temporal_response: HttpResponse
+    ) -> HttpResponseBase:
+        """
+        The protocol for results
+         - if HttpResponse - returns as is
+         - if tuple with 2 elements - means http_code + body
+         - otherwise it's a body
+        """
+        if isinstance(result, HttpResponseBase):
+            return result
+
+        status: int = 200
+        if len(self.response_models) == 1:
+            status = next(iter(self.response_models))
+
+        if isinstance(result, tuple) and len(result) == 2:
+            status = result[0]
+            result = result[1]
+
+        if status in self.response_models:
+            response_model = self.response_models[status]
+        elif Ellipsis in self.response_models:
+            response_model = self.response_models[Ellipsis]
+        else:
+            raise ConfigError(
+                f"Schema for status {status} is not set in response"
+                f" {self.response_models.keys()}"
+            )
+
+        temporal_response.status_code = status
+
+        if response_model is NOT_SET:
+            return self.api.create_response(
+                request, result, temporal_response=temporal_response
+            )
+
+        if response_model is None:
+            # Empty response.
+            return temporal_response
+
+        resp_object = ResponseObject(result)
+        # ^ we need object because getter_dict seems work only with from_orm
+        result = response_model.from_orm(resp_object).model_dump(
+            by_alias=self.by_alias,
+            exclude_unset=self.exclude_unset,
+            exclude_defaults=self.exclude_defaults,
+            exclude_none=self.exclude_none,
+        )["response"]
+        return self.api.create_response(
+            request, result, temporal_response=temporal_response
+        )
+
+    def set_api_instance(self, api: "NinjaAPI", router: "Router") -> None:
+        self.api = api
+        if self.auth_param == NOT_SET:
+            if api.auth != NOT_SET:
+                self._set_auth(self.api.auth)
+            if router.auth != NOT_SET:
+                self._set_auth(router.auth)
+
+        if self.tags is None:
+            if router.tags is not None:
+                self.tags = router.tags
     def __init__(
         self,
         path: str,
@@ -97,124 +200,6 @@ class Operation:
             for callback in callbacks:
                 callback(self)
 
-    def run(self, request: HttpRequest, **kw: Any) -> HttpResponseBase:
-        error = self._run_checks(request)
-        if error:
-            return error
-        try:
-            temporal_response = self.api.create_temporal_response(request)
-            values = self._get_values(request, kw, temporal_response)
-            result = self.view_func(request, **values)
-            return self._result_to_response(request, result, temporal_response)
-        except Exception as e:
-            if isinstance(e, TypeError) and "required positional argument" in str(e):
-                msg = "Did you fail to use functools.wraps() in a decorator?"
-                msg = f"{e.args[0]}: {msg}" if e.args else msg
-                e.args = (msg,) + e.args[1:]
-            return self.api.on_exception(request, e)
-
-    def set_api_instance(self, api: "NinjaAPI", router: "Router") -> None:
-        self.api = api
-        if self.auth_param == NOT_SET:
-            if api.auth != NOT_SET:
-                self._set_auth(self.api.auth)
-            if router.auth != NOT_SET:
-                self._set_auth(router.auth)
-
-        if self.tags is None:
-            if router.tags is not None:
-                self.tags = router.tags
-
-    def _set_auth(
-        self, auth: Optional[Union[Sequence[Callable], Callable, object]]
-    ) -> None:
-        if auth is not None and auth is not NOT_SET:  # TODO: can it even happen ?
-            self.auth_callbacks = isinstance(auth, Sequence) and auth or [auth]
-
-    def _run_checks(self, request: HttpRequest) -> Optional[HttpResponse]:
-        "Runs security checks for each operation"
-        # auth:
-        if self.auth_callbacks:
-            error = self._run_authentication(request)
-            if error:
-                return error
-
-        # csrf:
-        if self.api.csrf:
-            error = check_csrf(request, self.view_func)
-            if error:
-                return error
-
-        return None
-
-    def _run_authentication(self, request: HttpRequest) -> Optional[HttpResponse]:
-        for callback in self.auth_callbacks:
-            try:
-                if is_async_callable(callback) or getattr(callback, "is_async", False):
-                    result = async_to_sync(callback)(request)
-                else:
-                    result = callback(request)
-            except Exception as exc:
-                return self.api.on_exception(request, exc)
-
-            if result:
-                request.auth = result  # type: ignore
-                return None
-        return self.api.on_exception(request, AuthenticationError())
-
-    def _result_to_response(
-        self, request: HttpRequest, result: Any, temporal_response: HttpResponse
-    ) -> HttpResponseBase:
-        """
-        The protocol for results
-         - if HttpResponse - returns as is
-         - if tuple with 2 elements - means http_code + body
-         - otherwise it's a body
-        """
-        if isinstance(result, HttpResponseBase):
-            return result
-
-        status: int = 200
-        if len(self.response_models) == 1:
-            status = next(iter(self.response_models))
-
-        if isinstance(result, tuple) and len(result) == 2:
-            status = result[0]
-            result = result[1]
-
-        if status in self.response_models:
-            response_model = self.response_models[status]
-        elif Ellipsis in self.response_models:
-            response_model = self.response_models[Ellipsis]
-        else:
-            raise ConfigError(
-                f"Schema for status {status} is not set in response"
-                f" {self.response_models.keys()}"
-            )
-
-        temporal_response.status_code = status
-
-        if response_model is NOT_SET:
-            return self.api.create_response(
-                request, result, temporal_response=temporal_response
-            )
-
-        if response_model is None:
-            # Empty response.
-            return temporal_response
-
-        resp_object = ResponseObject(result)
-        # ^ we need object because getter_dict seems work only with from_orm
-        result = response_model.from_orm(resp_object).model_dump(
-            by_alias=self.by_alias,
-            exclude_unset=self.exclude_unset,
-            exclude_defaults=self.exclude_defaults,
-            exclude_none=self.exclude_none,
-        )["response"]
-        return self.api.create_response(
-            request, result, temporal_response=temporal_response
-        )
-
     def _get_values(
         self, request: HttpRequest, path_params: Any, temporal_response: HttpResponse
     ) -> DictStrAny:
@@ -255,11 +240,26 @@ class Operation:
                 result[code] = self._create_response_model(model)
         return result
 
-    def _create_response_model(self, response_param: Any) -> Optional[Type[Schema]]:
-        if response_param is None:
-            return None
-        attrs = {"__annotations__": {"response": response_param}}
-        return type("NinjaResponseSchema", (Schema,), attrs)
+    def _run_authentication(self, request: HttpRequest) -> Optional[HttpResponse]:
+        for callback in self.auth_callbacks:
+            try:
+                if is_async_callable(callback) or getattr(callback, "is_async", False):
+                    result = async_to_sync(callback)(request)
+                else:
+                    result = callback(request)
+            except Exception as exc:
+                return self.api.on_exception(request, exc)
+
+            if result:
+                request.auth = result  # type: ignore
+                return None
+        return self.api.on_exception(request, AuthenticationError())
+
+    def _set_auth(
+        self, auth: Optional[Union[Sequence[Callable], Callable, object]]
+    ) -> None:
+        if auth is not None and auth is not NOT_SET:  # TODO: can it even happen ?
+            self.auth_callbacks = isinstance(auth, Sequence) and auth or [auth]
 
 
 class AsyncOperation(Operation):
