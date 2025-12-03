@@ -39,6 +39,16 @@ class ViewSignature:
     )
     response_arg: Optional[str] = None
 
+    def _model_flatten_map(self, model: TModel, prefix: str) -> Generator:
+        field: FieldInfo
+        for attr, field in model.model_fields.items():
+            field_name = field.alias or attr
+            name = f"{prefix}{self.FLATTEN_PATH_SEP}{field_name}"
+            if is_pydantic_model(field.annotation):
+                yield from self._model_flatten_map(field.annotation, name)  # type: ignore
+            else:
+                yield field_name, name
+
     def __init__(self, path: str, view_func: Callable) -> None:
         self.view_func = view_func
         self.signature = get_typed_signature(self.view_func)
@@ -84,6 +94,29 @@ class ViewSignature:
 
         self._validate_view_path_params()
 
+    def _args_flatten_map(self, args: List[FuncParam]) -> Dict[str, Tuple[str, ...]]:
+        flatten_map = {}
+        arg_names: Any = {}
+        for arg in args:
+            if is_pydantic_model(arg.annotation):
+                for name, path in self._model_flatten_map(arg.annotation, arg.alias):
+                    if name in flatten_map:
+                        raise ConfigError(
+                            f"Duplicated name: '{name}' in params: '{arg_names[name]}' & '{arg.name}'"
+                        )
+                    flatten_map[name] = tuple(path.split(self.FLATTEN_PATH_SEP))
+                    arg_names[name] = arg.name
+            else:
+                name = arg.alias
+                if name in flatten_map:
+                    raise ConfigError(
+                        f"Duplicated name: '{name}' also in '{arg_names[name]}'"
+                    )
+                flatten_map[name] = (name,)
+                arg_names[name] = name
+
+        return flatten_map
+
     def _validate_view_path_params(self) -> None:
         """verify all path params are present in the path model fields"""
         if self.path_params_names:
@@ -107,6 +140,65 @@ class ViewSignature:
                     lineno=inspect.getsourcelines(self.view_func)[1],
                     source=None,
                 )
+
+    def _get_param_type(self, name: str, arg: inspect.Parameter) -> FuncParam:
+        # _EMPTY = self.signature.empty
+        annotation = arg.annotation
+
+        if annotation == self.signature.empty:
+            if arg.default == self.signature.empty:
+                annotation = str
+            else:
+                if isinstance(arg.default, params.Param):
+                    annotation = type(arg.default.default)
+                else:
+                    annotation = type(arg.default)
+
+            if annotation == PydanticUndefined.__class__:
+                # TODO: ^ check why is that so
+                annotation = str
+
+        if annotation == type(None) or annotation == type(Ellipsis):  # noqa
+            annotation = str
+
+        is_collection = is_collection_type(annotation)
+
+        if annotation == UploadedFile or (
+            is_collection and annotation.__args__[0] == UploadedFile
+        ):
+            # People often forgot to mark UploadedFile as a File, so we better assign it automatically
+            if arg.default == self.signature.empty or arg.default is None:
+                default = arg.default == self.signature.empty and ... or arg.default
+                return FuncParam(name, name, File(default), annotation, is_collection)
+
+        # 1) if type of the param is defined as one of the Param's subclasses - we just use that definition
+        if isinstance(arg.default, params.Param):
+            param_source = arg.default
+
+        # 2) if param name is a part of the path parameter
+        elif name in self.path_params_names:
+            assert (
+                arg.default == self.signature.empty
+            ), f"'{name}' is a path param, default not allowed"
+            param_source = params.Path(...)
+
+        # 3) if param is a collection, or annotation is part of pydantic model:
+        elif is_collection or is_pydantic_model(annotation):
+            if arg.default == self.signature.empty:
+                param_source = params.Body(...)
+            else:
+                param_source = params.Body(arg.default)
+
+        # 4) the last case is query param
+        else:
+            if arg.default == self.signature.empty:
+                param_source = params.Query(...)
+            else:
+                param_source = params.Query(arg.default)
+
+        return FuncParam(
+            name, param_source.alias or name, param_source, annotation, is_collection
+        )
 
     def _create_models(self) -> TModels:
         params_by_source_cls: Dict[Any, List[FuncParam]] = defaultdict(list)
@@ -168,98 +260,6 @@ class ViewSignature:
             # TODO: https://pydantic-docs.helpmanual.io/usage/models/#dynamic-model-creation - check if anything special in create_model method that I did not use
             result.append(model_cls)
         return result
-
-    def _args_flatten_map(self, args: List[FuncParam]) -> Dict[str, Tuple[str, ...]]:
-        flatten_map = {}
-        arg_names: Any = {}
-        for arg in args:
-            if is_pydantic_model(arg.annotation):
-                for name, path in self._model_flatten_map(arg.annotation, arg.alias):
-                    if name in flatten_map:
-                        raise ConfigError(
-                            f"Duplicated name: '{name}' in params: '{arg_names[name]}' & '{arg.name}'"
-                        )
-                    flatten_map[name] = tuple(path.split(self.FLATTEN_PATH_SEP))
-                    arg_names[name] = arg.name
-            else:
-                name = arg.alias
-                if name in flatten_map:
-                    raise ConfigError(
-                        f"Duplicated name: '{name}' also in '{arg_names[name]}'"
-                    )
-                flatten_map[name] = (name,)
-                arg_names[name] = name
-
-        return flatten_map
-
-    def _model_flatten_map(self, model: TModel, prefix: str) -> Generator:
-        field: FieldInfo
-        for attr, field in model.model_fields.items():
-            field_name = field.alias or attr
-            name = f"{prefix}{self.FLATTEN_PATH_SEP}{field_name}"
-            if is_pydantic_model(field.annotation):
-                yield from self._model_flatten_map(field.annotation, name)  # type: ignore
-            else:
-                yield field_name, name
-
-    def _get_param_type(self, name: str, arg: inspect.Parameter) -> FuncParam:
-        # _EMPTY = self.signature.empty
-        annotation = arg.annotation
-
-        if annotation == self.signature.empty:
-            if arg.default == self.signature.empty:
-                annotation = str
-            else:
-                if isinstance(arg.default, params.Param):
-                    annotation = type(arg.default.default)
-                else:
-                    annotation = type(arg.default)
-
-            if annotation == PydanticUndefined.__class__:
-                # TODO: ^ check why is that so
-                annotation = str
-
-        if annotation == type(None) or annotation == type(Ellipsis):  # noqa
-            annotation = str
-
-        is_collection = is_collection_type(annotation)
-
-        if annotation == UploadedFile or (
-            is_collection and annotation.__args__[0] == UploadedFile
-        ):
-            # People often forgot to mark UploadedFile as a File, so we better assign it automatically
-            if arg.default == self.signature.empty or arg.default is None:
-                default = arg.default == self.signature.empty and ... or arg.default
-                return FuncParam(name, name, File(default), annotation, is_collection)
-
-        # 1) if type of the param is defined as one of the Param's subclasses - we just use that definition
-        if isinstance(arg.default, params.Param):
-            param_source = arg.default
-
-        # 2) if param name is a part of the path parameter
-        elif name in self.path_params_names:
-            assert (
-                arg.default == self.signature.empty
-            ), f"'{name}' is a path param, default not allowed"
-            param_source = params.Path(...)
-
-        # 3) if param is a collection, or annotation is part of pydantic model:
-        elif is_collection or is_pydantic_model(annotation):
-            if arg.default == self.signature.empty:
-                param_source = params.Body(...)
-            else:
-                param_source = params.Body(arg.default)
-
-        # 4) the last case is query param
-        else:
-            if arg.default == self.signature.empty:
-                param_source = params.Query(...)
-            else:
-                param_source = params.Query(arg.default)
-
-        return FuncParam(
-            name, param_source.alias or name, param_source, annotation, is_collection
-        )
 
 
 def is_pydantic_model(cls: Any) -> bool:
