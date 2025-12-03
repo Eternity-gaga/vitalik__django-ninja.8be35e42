@@ -356,7 +356,7 @@ class Router:
             if auth != NOT_SET:
                 router.auth = auth
             if tags is not None:
-                router.tags = tags
+                pass
             self._routers.append((prefix, router))
 
     def build_routers(self, prefix: str) -> List[Tuple[str, "Router"]]:
