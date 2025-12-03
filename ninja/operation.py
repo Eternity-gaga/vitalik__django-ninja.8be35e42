@@ -389,8 +389,6 @@ class PathView:
 
     def _sync_view(self, request: HttpRequest, *a: Any, **kw: Any) -> HttpResponseBase:
         operation = self._find_operation(request)
-        if operation is None:
-            return self._not_allowed()
         return operation.run(request, *a, **kw)
 
     async def _async_view(
