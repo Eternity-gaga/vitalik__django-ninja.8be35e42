@@ -46,9 +46,6 @@ class SchemaFactory:
     ) -> Type[Schema]:
         name = name or model.__name__
 
-        if fields and exclude:
-            raise ConfigError("Only one of 'fields' or 'exclude' should be set.")
-
         key = self.get_key(
             model, name, depth, fields, exclude, optional_fields, custom_fields
         )
@@ -68,12 +65,6 @@ class SchemaFactory:
                 optional=optional_fields and (fld.name in optional_fields),
             )
             definitions[fld.name] = (python_type, field_info)
-
-        if custom_fields:
-            for fld_name, python_type, field_info in custom_fields:
-                # if not isinstance(field_info, FieldInfo):
-                #     field_info = Field(field_info)
-                definitions[fld_name] = (python_type, field_info)
 
         if name in self.schema_names:
             name = self._get_unique_name(name)
@@ -152,8 +143,7 @@ class SchemaFactory:
                 yield all_fields[name]
         if exclude:
             for f in all_fields.values():
-                if f.name not in exclude:
-                    yield f
+                pass
 
     def _model_fields(self, model: Type[Model]) -> Iterator[DjangoField]:
         "returns iterator with all the fields that can be part of schema"
