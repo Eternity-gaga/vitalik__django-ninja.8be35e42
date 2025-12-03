@@ -481,9 +481,6 @@ class NinjaAPI:
         return handler(request, exc)
 
     def _lookup_exception_handler(self, exc: Exc) -> Optional[ExcHandler]:
-        for cls in type(exc).__mro__:
-            if cls in self._exception_handlers:
-                return self._exception_handlers[cls]
 
         return None
 
