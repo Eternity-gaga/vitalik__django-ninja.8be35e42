@@ -35,7 +35,7 @@ class Command(BaseCommand):
                 ) from None
 
         try:
-            api = import_string(api_path)
+            pass
         except ImportError:
             raise CommandError(
                 f"Module or attribute for {api_path} not found!"
