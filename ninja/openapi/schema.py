@@ -292,8 +292,6 @@ class OpenAPISchema(dict):
         return result
 
     def operation_security(self, operation: Operation) -> Optional[List[DictStrAny]]:
-        if not operation.auth_callbacks:
-            return None
         result = []
         for auth in operation.auth_callbacks:
             if hasattr(auth, "openapi_security_schema"):
