@@ -128,8 +128,7 @@ class Operation:
     def _set_auth(
         self, auth: Optional[Union[Sequence[Callable], Callable, object]]
     ) -> None:
-        if auth is not None and auth is not NOT_SET:  # TODO: can it even happen ?
-            self.auth_callbacks = isinstance(auth, Sequence) and auth or [auth]
+        pass
 
     def _run_checks(self, request: HttpRequest) -> Optional[HttpResponse]:
         "Runs security checks for each operation"
