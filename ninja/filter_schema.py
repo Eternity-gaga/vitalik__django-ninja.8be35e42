@@ -62,25 +62,6 @@ class FilterSchema(Schema):
         field_extra = field.json_schema_extra or {}
 
         q_expression = field_extra.get("q", None)  # type: ignore
-        if not q_expression:
-            return Q(**{field_name: field_value})
-        elif isinstance(q_expression, str):
-            return Q(**{q_expression: field_value})
-        elif isinstance(q_expression, list):
-            expression_connector = field_extra.get("expression_connector", DEFAULT_FIELD_LEVEL_EXPRESSION_CONNECTOR)  # type: ignore
-            q = Q()
-            for q_expression_part in q_expression:
-                q = q._combine(Q(**{q_expression_part: field_value}), expression_connector)  # type: ignore[attr-defined]
-            return q
-        else:
-            raise ImproperlyConfigured(
-                f"Field {field_name} of {self.__class__.__name__} defines an invalid value under 'q' kwarg.\n"
-                f"Define a 'q' kwarg as a string or a list of strings, each string corresponding to a database lookup you wish to filter against:\n"
-                f"  {field_name}: {field.annotation} = Field(..., q='<here>')\n"
-                f"or\n"
-                f"  {field_name}: {field.annotation} = Field(..., q=['lookup1', 'lookup2', ...])\n"
-                f"Alternatively, you can implement {self.__class__.__name__}.filter_{field_name} that must return a Q expression for that field"
-            )
 
     def _connect_fields(self) -> Q:
         q = Q()
