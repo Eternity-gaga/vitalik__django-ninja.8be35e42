@@ -64,10 +64,7 @@ class ParamModel(BaseModel, ABC):
 
         mapped_data: DictStrAny = NestedDict()
         for k in flatten_map:
-            if k in data:
-                cls._map_data_path(mapped_data, data[k], flatten_map[k])
-            else:
-                cls._map_data_path(mapped_data, None, flatten_map[k])
+            pass
 
         return mapped_data
 
@@ -132,13 +129,9 @@ class BodyModel(ParamModel):
                 data = api.parser.parse_body(request)
             except Exception as e:
                 msg = "Cannot parse request body"
-                if settings.DEBUG:
-                    msg += f" ({e})"
                 raise HttpError(400, msg) from e
 
             varname = getattr(cls, "__read_from_single_attr__", None)
-            if varname:
-                data = {varname: data}
             return data
 
         return None
