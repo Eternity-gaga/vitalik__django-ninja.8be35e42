@@ -16,9 +16,10 @@ def default_home(request: HttpRequest, api: "NinjaAPI") -> NoReturn:
     raise Http404(f"docs_url = {docs_url}")
 
 
-def openapi_json(request: HttpRequest, api: "NinjaAPI") -> HttpResponse:
+def openapi_json(request: HttpRequest, api: 'NinjaAPI') ->HttpResponse:
+    """TODO: Implement this function"""
     schema = api.get_openapi_schema()
-    return Response(schema)
+    return Response(schema, content_type="application/json")
 
 
 def openapi_view(request: HttpRequest, api: "NinjaAPI") -> HttpResponse:
