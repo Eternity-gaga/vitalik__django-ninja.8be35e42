@@ -32,7 +32,7 @@ def NestedDict() -> DictStrAny:
     return defaultdict(NestedDict)
 
 
-class ParamModel(BaseModel, ABC):
+class ParamModel(ABC):
     __ninja_param_source__ = None
 
     @classmethod
