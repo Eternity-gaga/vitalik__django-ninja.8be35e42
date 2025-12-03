@@ -183,8 +183,7 @@ class NinjaGenerateJsonSchema(GenerateJsonSchema):
             default = self.encode_default(schema["default"])
 
         if "$ref" in json_schema:
-            # Since reference schemas do not support child keys, we wrap the reference schema in a single-case allOf:
-            result = {"allOf": [json_schema]}
+            pass
         else:
             result = json_schema
 
