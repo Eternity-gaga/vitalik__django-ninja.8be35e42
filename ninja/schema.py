@@ -85,9 +85,6 @@ class DjangoGetter:
         if isinstance(result, Manager):
             return list(result.all())
 
-        elif isinstance(result, getattr(QuerySet, "__origin__", QuerySet)):
-            return list(result)
-
         if callable(result):
             return result()
 
