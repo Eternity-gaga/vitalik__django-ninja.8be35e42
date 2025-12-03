@@ -68,11 +68,6 @@ class OpenAPISchema(dict):
                     r"{[^}:]+:", "{", full_path
                 )  # remove path converters
                 path_methods = self.methods(path_view.operations)
-                if path_methods:
-                    try:
-                        result[full_path].update(path_methods)
-                    except KeyError:
-                        result[full_path] = path_methods
 
         return result
 
