@@ -262,7 +262,7 @@ class Operation:
         return type("NinjaResponseSchema", (Schema,), attrs)
 
 
-class AsyncOperation(Operation):
+class AsyncOperation():
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         if django.VERSION < (3, 1):  # pragma: no cover
             raise Exception("Async operations are supported only with Django 3.1+")
