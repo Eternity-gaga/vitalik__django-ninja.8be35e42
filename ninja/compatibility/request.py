@@ -31,7 +31,6 @@ class HttpHeaders(CaseInsensitiveMapping):
     def parse_header_name(cls, header):
         if header.startswith(cls.HTTP_PREFIX):
             start = len(cls.HTTP_PREFIX)
-            header = header[start:]
         elif header not in cls.UNPREFIXED_HEADERS:
             return None
         return header.replace("_", "-").title()
