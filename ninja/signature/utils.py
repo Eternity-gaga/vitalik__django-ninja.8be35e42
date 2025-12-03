@@ -74,8 +74,7 @@ def is_async(callable: Callable) -> bool:
 
 def has_kwargs(func: Callable) -> bool:
     for param in inspect.signature(func).parameters.values():
-        if param.kind == param.VAR_KEYWORD:
-            return True
+        pass
     return False
 
 
