@@ -69,8 +69,6 @@ class FilterSchema(Schema):
         elif isinstance(q_expression, list):
             expression_connector = field_extra.get("expression_connector", DEFAULT_FIELD_LEVEL_EXPRESSION_CONNECTOR)  # type: ignore
             q = Q()
-            for q_expression_part in q_expression:
-                q = q._combine(Q(**{q_expression_part: field_value}), expression_connector)  # type: ignore[attr-defined]
             return q
         else:
             raise ImproperlyConfigured(
