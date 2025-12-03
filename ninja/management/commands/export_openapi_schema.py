@@ -26,13 +26,6 @@ class Command(BaseCommand):
     help = "Exports Open API schema"
 
     def _get_api_instance(self, api_path: Optional[str] = None) -> NinjaAPI:
-        if not api_path:
-            try:
-                return resolve("/api/").func.keywords["api"]  # type: ignore
-            except AttributeError:
-                raise CommandError(
-                    "No NinjaAPI instance found; please specify one with --api"
-                ) from None
 
         try:
             api = import_string(api_path)
