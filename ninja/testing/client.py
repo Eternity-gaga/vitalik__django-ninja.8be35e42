@@ -116,7 +116,6 @@ class NinjaClientBase:
         request.path = path
         request.body = ""
         request.COOKIES = {}
-        request._dont_enforce_csrf_checks = True
         request.is_secure.return_value = False
         request.build_absolute_uri = build_absolute_uri
 
@@ -135,8 +134,6 @@ class NinjaClientBase:
         if django.VERSION[:2] > (2, 1):
             from ninja.compatibility.request import HttpHeaders
 
-            request.headers = HttpHeaders(request.META)  # type: ignore
-
         if isinstance(data, QueryDict):
             request.POST = data
         else:
@@ -146,7 +143,7 @@ class NinjaClientBase:
                 request_params["body"] = data
             elif data:
                 for k, v in data.items():
-                    request.POST[k] = v
+                    pass
 
         if "?" in path:
             request.GET = QueryDict(path.split("?")[1])
