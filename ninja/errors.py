@@ -97,12 +97,15 @@ def _default_authentication_error(
     return api.create_response(request, {"detail": "Unauthorized"}, status=401)
 
 
-def _default_exception(
-    request: HttpRequest, exc: Exception, api: "NinjaAPI"
-) -> HttpResponse:
-    if not settings.DEBUG:
-        raise exc  # let django deal with it
-
-    logger.exception(exc)
-    tb = traceback.format_exc()
-    return HttpResponse(tb, status=500, content_type="text/plain")
+def _default_exception(request: HttpRequest, exc: Exception, api: 'NinjaAPI'
+    ) ->HttpResponse:
+    """TODO: Implement this function"""
+    logger.error(
+        "Internal Server Error: %s\n%s",
+        exc,
+        traceback.format_exc(),
+    )
+    msg = "Internal Server Error"
+    if settings.DEBUG:
+        msg += f": {exc}"
+    return api.create_response(request, {"detail": msg}, status=500)
