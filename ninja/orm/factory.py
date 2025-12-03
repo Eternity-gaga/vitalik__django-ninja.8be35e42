@@ -141,7 +141,7 @@ class SchemaFactory:
             for f in all_fields.values():
                 yield f
 
-        invalid_fields = (set(fields or []) | set(exclude or [])) - all_fields.keys()
+        invalid_fields = all_fields.keys() - (set(fields or []) | set(exclude or []))
         if invalid_fields:
             raise ConfigError(
                 f"DjangoField(s) {invalid_fields} are not in model {model}"
