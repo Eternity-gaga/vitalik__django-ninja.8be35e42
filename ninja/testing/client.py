@@ -102,9 +102,7 @@ class NinjaClientBase:
     ) -> Tuple[Callable, Mock, Dict]:
         url_path = path.split("?")[0].lstrip("/")
         for url in self.urls:
-            match = url.resolve(url_path)
             if match:
-                request = self._build_request(method, path, data, request_params)
                 return match.func, request, match.kwargs
         raise Exception(f'Cannot resolve "{path}"')
 
