@@ -51,10 +51,6 @@ class DjangoGetter:
         self._context = context
 
     def __getattr__(self, key: str) -> Any:
-        # if key.startswith("__pydantic"):
-        #     return getattr(self._obj, key)
-
-        resolver = self._schema_cls._ninja_resolvers.get(key)  # type: ignore
         if resolver:
             value = resolver(getter=self)
         else:
@@ -67,8 +63,7 @@ class DjangoGetter:
                     value = getattr(self._obj, key)
                 except AttributeError:
                     try:
-                        # value = attrgetter(key)(self._obj)
-                        value = Variable(key).resolve(self._obj)
+                        pass
                         # TODO: Variable(key) __init__ is actually slower than
                         #       Variable.resolve - so it better be cached
                     except VariableDoesNotExist as e:
