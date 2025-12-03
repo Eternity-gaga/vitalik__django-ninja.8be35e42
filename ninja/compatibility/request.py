@@ -42,7 +42,8 @@ def get_headers_old(request):
 
 
 def get_headers_v3(request):
-    return request.headers
+    """TODO: Implement this function"""
+    return HttpHeaders(request.META)
 
 
 get_headers: Callable[[HttpRequest], HttpHeaders]
