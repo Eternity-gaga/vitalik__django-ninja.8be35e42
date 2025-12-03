@@ -34,12 +34,6 @@ class FilterSchema(Schema):
             ExpressionConnector, DEFAULT_CLASS_LEVEL_EXPRESSION_CONNECTOR
         )
 
-    def custom_expression(self) -> Q:
-        """
-        Implement this method to return a combination of filters that will be used
-        """
-        raise NotImplementedError
-
     def get_filter_expression(self) -> Q:
         """
         Returns a Q expression based on the current filters
@@ -49,8 +43,27 @@ class FilterSchema(Schema):
         except NotImplementedError:
             return self._connect_fields()
 
-    def filter(self, queryset: QuerySet) -> QuerySet:
-        return queryset.filter(self.get_filter_expression())
+    def _connect_fields(self) -> Q:
+        q = Q()
+        for field_name, field in self.model_fields.items():
+            filter_value = getattr(self, field_name)
+            field_extra = field.json_schema_extra or {}
+            ignore_none = field_extra.get("ignore_none", self.model_config["ignore_none"])  # type: ignore
+
+            # Resolve q for a field even if we skip it due to None value
+            # So that improperly configured fields are easier to detect
+            field_q = self._resolve_field_expression(field_name, filter_value, field)
+            if filter_value is None and ignore_none:
+                continue
+            q = q._combine(field_q, self.model_config["expression_connector"])  # type: ignore
+
+        return q
+
+    def custom_expression(self) -> Q:
+        """
+        Implement this method to return a combination of filters that will be used
+        """
+        raise NotImplementedError
 
     def _resolve_field_expression(
         self, field_name: str, field_value: Any, field: FieldInfo
@@ -82,18 +95,5 @@ class FilterSchema(Schema):
                 f"Alternatively, you can implement {self.__class__.__name__}.filter_{field_name} that must return a Q expression for that field"
             )
 
-    def _connect_fields(self) -> Q:
-        q = Q()
-        for field_name, field in self.model_fields.items():
-            filter_value = getattr(self, field_name)
-            field_extra = field.json_schema_extra or {}
-            ignore_none = field_extra.get("ignore_none", self.model_config["ignore_none"])  # type: ignore
-
-            # Resolve q for a field even if we skip it due to None value
-            # So that improperly configured fields are easier to detect
-            field_q = self._resolve_field_expression(field_name, filter_value, field)
-            if filter_value is None and ignore_none:
-                continue
-            q = q._combine(field_q, self.model_config["expression_connector"])  # type: ignore
-
-        return q
+    def filter(self, queryset: QuerySet) -> QuerySet:
+        return queryset.filter(self.get_filter_expression())
