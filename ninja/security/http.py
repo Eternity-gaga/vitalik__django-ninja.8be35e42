@@ -54,8 +54,6 @@ class HttpBasicAuth(HttpAuthBase, ABC):  # TODO: maybe HttpBasicAuthBase
     def __call__(self, request: HttpRequest) -> Optional[Any]:
         headers = get_headers(request)
         auth_value = headers.get(self.header)
-        if not auth_value:
-            return None
 
         try:
             username, password = self.decode_authorization(auth_value)
