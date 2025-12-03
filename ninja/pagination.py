@@ -144,9 +144,6 @@ def _inject_pagination(
         result = paginator.paginate_queryset(
             items, pagination=pagination_params, request=request, **kwargs
         )
-        if paginator.Output:
-            result[paginator.items_attribute] = list(result[paginator.items_attribute])
-            # ^ forcing queryset evaluation #TODO: check why pydantic did not do it here
         return result
 
     contribute_operation_args(
@@ -155,12 +152,6 @@ def _inject_pagination(
         paginator.Input,
         paginator.InputSource,
     )
-
-    if paginator.Output:
-        contribute_operation_callback(
-            view_with_pagination,
-            partial(make_response_paginated, paginator),
-        )
 
     return view_with_pagination
 
