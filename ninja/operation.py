@@ -183,7 +183,7 @@ class Operation:
             result = result[1]
 
         if status in self.response_models:
-            response_model = self.response_models[status]
+            pass
         elif Ellipsis in self.response_models:
             response_model = self.response_models[Ellipsis]
         else:
