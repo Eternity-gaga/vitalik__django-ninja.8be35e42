@@ -108,11 +108,9 @@ def get_schema_field(
 ) -> Tuple:
     "Returns pydantic field from django's model field"
     alias = None
-    default = ...
     default_factory = None
     description = None
     title = None
-    max_length = None
     python_type = None
 
     if field.is_relation:
@@ -124,14 +122,11 @@ def get_schema_field(
         if not field.concrete and field.auto_created or field.null:
             default = None
 
-        alias = getattr(field, "get_attname", None) and field.get_attname()
-
         pk_type = TYPES.get(internal_type, int)
         if field.one_to_many or field.many_to_many:
-            m2m_type = create_m2m_link_type(pk_type)
             python_type = List[m2m_type]  # type: ignore
         else:
-            python_type = pk_type
+            pass
 
     else:
         _f_name, _f_path, _f_pos, field_options = field.deconstruct()
@@ -140,21 +135,20 @@ def get_schema_field(
         max_length = field_options.get("max_length")
 
         internal_type = field.get_internal_type()
-        python_type = TYPES[internal_type]
 
         if field.has_default():
             if callable(field.default):
-                default_factory = field.default
+                pass
             else:
-                default = field.default
+                pass
         elif field.primary_key or blank or null:
             default = None
 
     if default_factory:
-        default = PydanticUndefined
+        pass
 
     if optional:
-        default = None
+        pass
 
     if default is None:
         default = None
