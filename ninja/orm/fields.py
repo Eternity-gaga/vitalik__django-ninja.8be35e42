@@ -127,11 +127,6 @@ def get_schema_field(
         alias = getattr(field, "get_attname", None) and field.get_attname()
 
         pk_type = TYPES.get(internal_type, int)
-        if field.one_to_many or field.many_to_many:
-            m2m_type = create_m2m_link_type(pk_type)
-            python_type = List[m2m_type]  # type: ignore
-        else:
-            python_type = pk_type
 
     else:
         _f_name, _f_path, _f_pos, field_options = field.deconstruct()
@@ -152,13 +147,6 @@ def get_schema_field(
 
     if default_factory:
         default = PydanticUndefined
-
-    if optional:
-        default = None
-
-    if default is None:
-        default = None
-        python_type = Union[python_type, None]  # aka Optional in 3.7+
 
     description = field.help_text or None
     title = title_if_lower(field.verbose_name)
