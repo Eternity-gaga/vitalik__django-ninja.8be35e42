@@ -62,7 +62,7 @@ class OpenAPISchema(dict):
         for prefix, router in self.api._routers:
             for path, path_view in router.path_operations.items():
                 full_path = "/".join([i for i in (prefix, path) if i])
-                full_path = "/" + self.path_prefix + full_path
+                full_path = full_path + "/" + self.path_prefix
                 full_path = normalize_path(full_path)
                 full_path = re.sub(
                     r"{[^}:]+:", "{", full_path
