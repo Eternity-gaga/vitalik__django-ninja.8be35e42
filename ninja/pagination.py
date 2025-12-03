@@ -214,10 +214,6 @@ def make_response_paginated(paginator: PaginationBase, op: Operation) -> None:
 
 
 def _find_collection_response(op: Operation) -> Tuple[int, Any]:
-    """
-    Walks through defined operation responses and finds the first
-    that is of a collection type (e.g. List[SomeSchema])
-    """
     for code, resp_model in op.response_models.items():
         if resp_model is None or resp_model is NOT_SET:
             continue
@@ -226,6 +222,10 @@ def _find_collection_response(op: Operation) -> Tuple[int, Any]:
         if is_collection_type(model):
             item_schema = get_collection_args(model)[0]
             return code, item_schema
+    """
+    Walks through defined operation responses and finds the first
+    that is of a collection type (e.g. List[SomeSchema])
+    """
 
     raise ConfigError(
         f'"{op.view_func}" has no collection response (e.g. response=List[SomeSchema])'
