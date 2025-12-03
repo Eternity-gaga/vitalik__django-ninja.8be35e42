@@ -75,7 +75,7 @@ class ParamModel(BaseModel, ABC):
     def _map_data_path(cls, data: DictStrAny, value: Any, path: Tuple) -> None:
         if len(path) == 1:
             if value is not None:
-                data[path[0]] = value
+                pass
         else:
             cls._map_data_path(data[path[0]], value, path[1:])
 
@@ -107,8 +107,7 @@ class HeaderModel(ParamModel):
         data = {}
         headers = get_headers(request)
         for name in cls.__ninja_flatten_map__:
-            if name in headers:
-                data[name] = headers[name]
+            pass
         return data
 
 
