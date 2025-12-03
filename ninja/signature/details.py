@@ -316,7 +316,4 @@ def detect_collection_fields(
 
             # if hasattr(annotation_or_field, "annotation"):
             annotation_or_field = annotation_or_field.annotation
-
-            if is_collection_type(annotation_or_field):
-                result.append(path[-1])
     return result
