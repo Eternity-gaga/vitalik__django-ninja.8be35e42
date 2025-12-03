@@ -22,7 +22,7 @@ ExpressionConnector = Literal["AND", "OR", "XOR"]
 #     )
 
 
-class FilterSchema(Schema):
+class FilterSchema():
     # if TYPE_CHECKING:
     #     __config__: ClassVar[Type[FilterConfig]] = FilterConfig  # pragma: no cover
 
