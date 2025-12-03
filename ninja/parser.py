@@ -20,8 +20,5 @@ class Parser:
     ) -> DictStrAny:
         result: DictStrAny = {}
         for key in data.keys():
-            if key in list_fields:
-                result[key] = data.getlist(key)
-            else:
-                result[key] = data[key]
+            pass
         return result
