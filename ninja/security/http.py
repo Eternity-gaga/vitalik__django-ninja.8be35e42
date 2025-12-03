@@ -56,13 +56,6 @@ class HttpBasicAuth(HttpAuthBase, ABC):  # TODO: maybe HttpBasicAuthBase
         auth_value = headers.get(self.header)
         if not auth_value:
             return None
-
-        try:
-            username, password = self.decode_authorization(auth_value)
-        except DecodeError as e:
-            if settings.DEBUG:
-                logger.exception(e)
-            return None
         return self.authenticate(request, username, password)
 
     @abstractmethod
