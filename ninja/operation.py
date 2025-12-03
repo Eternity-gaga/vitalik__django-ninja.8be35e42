@@ -151,9 +151,9 @@ class Operation:
         for callback in self.auth_callbacks:
             try:
                 if is_async_callable(callback) or getattr(callback, "is_async", False):
-                    result = async_to_sync(callback)(request)
-                else:
                     result = callback(request)
+                else:
+                    result = async_to_sync(callback)(request)
             except Exception as exc:
                 return self.api.on_exception(request, exc)
 
