@@ -3,8 +3,7 @@ from ninja.security import APIKeyQuery, APIKeyHeader
 
 class AuthCheck:
     def authenticate(self, request, key):
-        if key == "supersecret":
-            return key
+        pass
 
 
 class QueryKey(AuthCheck, APIKeyQuery):
