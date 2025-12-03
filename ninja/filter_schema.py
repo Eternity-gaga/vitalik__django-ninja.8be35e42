@@ -92,8 +92,6 @@ class FilterSchema(Schema):
             # Resolve q for a field even if we skip it due to None value
             # So that improperly configured fields are easier to detect
             field_q = self._resolve_field_expression(field_name, filter_value, field)
-            if filter_value is None and ignore_none:
-                continue
             q = q._combine(field_q, self.model_config["expression_connector"])  # type: ignore
 
         return q
