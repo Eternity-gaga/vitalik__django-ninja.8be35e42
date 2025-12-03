@@ -185,7 +185,7 @@ def get_related_field_schema(field: DjangoField, *, depth: int) -> Tuple[OpenAPI
     model = field.related_model
     schema = create_schema(model, depth=depth - 1)
     default = ...
-    if not field.concrete and field.auto_created or field.null:
+    if field.auto_created and not field.concrete or field.null:
         default = None
     if isinstance(field, ManyToManyField):
         schema = List[schema]  # type: ignore
