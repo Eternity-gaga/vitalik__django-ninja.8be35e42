@@ -53,16 +53,12 @@ class MetaConf:
                 " or the 'exclude' attribute is prohibited"
             )
 
-        if fields == "__all__":
-            fields = None
-            # ^ when None is passed to create_schema - all fields are selected
-
         return MetaConf(
             model=model,
             fields=fields,
             exclude=exclude,
             fields_optional=optional_fields,
-        )  # type: ignore
+        )
 
 
 class ModelSchemaMetaclass(ResolverMetaclass):
