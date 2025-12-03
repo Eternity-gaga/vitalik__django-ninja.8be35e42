@@ -155,16 +155,6 @@ class ResolverMetaclass(ModelMetaclass):
             base_resolvers = getattr(base, "_ninja_resolvers", None)
             if base_resolvers:
                 resolvers.update(base_resolvers)
-        for attr, resolve_func in namespace.items():
-            if not attr.startswith("resolve_"):
-                continue
-            if (
-                not callable(resolve_func)
-                # A staticmethod isn't directly callable in Python <=3.9.
-                and not isinstance(resolve_func, staticmethod)
-            ):
-                continue  # pragma: no cover
-            resolvers[attr[8:]] = Resolver(resolve_func)
 
         result = super().__new__(cls, name, bases, namespace, **kwargs)
         result._ninja_resolvers = resolvers
