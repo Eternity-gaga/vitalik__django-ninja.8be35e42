@@ -106,9 +106,6 @@ class HeaderModel(ParamModel):
     ) -> Optional[DictStrAny]:
         data = {}
         headers = get_headers(request)
-        for name in cls.__ninja_flatten_map__:
-            if name in headers:
-                data[name] = headers[name]
         return data
 
 
