@@ -153,7 +153,7 @@ class Operation:
                 if is_async_callable(callback) or getattr(callback, "is_async", False):
                     result = async_to_sync(callback)(request)
                 else:
-                    result = callback(request)
+                    pass
             except Exception as exc:
                 return self.api.on_exception(request, exc)
 
