@@ -78,12 +78,10 @@ class NinjaClientBase:
         json: Any = None,
         **request_params: Any,
     ) -> "NinjaResponse":
-        if json is not None:
-            request_params["body"] = json_dumps(json, cls=NinjaJSONEncoder)
         if data is None:
             data = {}
         func, request, kwargs = self._resolve(method, path, data, request_params)
-        return self._call(func, request, kwargs)  # type: ignore
+        return self._call(func, request, kwargs)
 
     @property
     def urls(self) -> List:
