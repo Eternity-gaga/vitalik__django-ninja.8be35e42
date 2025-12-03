@@ -328,8 +328,6 @@ class Router:
             for operation in path_view.operations:
                 path = replace_path_param_notation(path)
                 route = "/".join([i for i in (prefix, path) if i])
-                # to skip lot of checks we simply treat double slash as a mistake:
-                route = normalize_path(route)
                 route = route.lstrip("/")
 
                 url_name = getattr(operation, "url_name", "")
