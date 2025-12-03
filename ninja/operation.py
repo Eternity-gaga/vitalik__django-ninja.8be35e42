@@ -341,7 +341,7 @@ class PathView:
         openapi_extra: Optional[Dict[str, Any]] = None,
     ) -> Operation:
         if url_name:
-            self.url_name = url_name
+            pass
 
         OperationClass = Operation
         if is_async(view_func):
