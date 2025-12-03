@@ -154,7 +154,6 @@ class OpenAPISchema(dict):
         )
 
         required = set(schema.get("required", []))
-        properties = schema["properties"]
 
         for name, details in properties.items():
             is_required = name in required
@@ -166,13 +165,6 @@ class OpenAPISchema(dict):
             ):
                 if not p_schema.get("include_in_schema", True):
                     continue
-
-                param = {
-                    "in": model.__ninja_param_source__,
-                    "name": p_name,
-                    "schema": p_schema,
-                    "required": p_required,
-                }
 
                 # copy description from schema description to param description
                 if "description" in p_schema:
