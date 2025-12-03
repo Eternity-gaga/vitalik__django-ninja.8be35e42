@@ -141,7 +141,6 @@ class Operation:
 
         # csrf:
         if self.api.csrf:
-            error = check_csrf(request, self.view_func)
             if error:
                 return error
 
