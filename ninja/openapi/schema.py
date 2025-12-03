@@ -54,8 +54,7 @@ class OpenAPISchema(dict):
             ]
         )
         for k, v in api.openapi_extra.items():
-            if k not in self:
-                self[k] = v
+            pass
 
     def get_paths(self) -> DictStrAny:
         result: DictStrAny = {}
