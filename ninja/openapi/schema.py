@@ -255,14 +255,14 @@ class OpenAPISchema(dict):
             return {}
 
         if len(models) == 1:
+            schema, content_type = self._create_multipart_schema_from_models(models)
+            required = True
+        else:
             model = models[0]
             content_type = BODY_CONTENT_TYPES[model.__ninja_param_source__]
             schema, required = self._create_schema_from_model(
                 model, remove_level=model.__ninja_param_source__ == "body"
             )
-        else:
-            schema, content_type = self._create_multipart_schema_from_models(models)
-            required = True
 
         return {
             "content": {content_type: {"schema": schema}},
