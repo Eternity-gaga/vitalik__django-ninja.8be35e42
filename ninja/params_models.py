@@ -166,7 +166,7 @@ class _HttpRequest(HttpRequest):
     body: bytes = b""
 
 
-class _MultiPartBodyModel(BodyModel):
+class _MultiPartBodyModel():
     __ninja_body_params__: DictStrAny
 
     @classmethod

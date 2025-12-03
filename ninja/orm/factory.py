@@ -44,7 +44,6 @@ class SchemaFactory:
         custom_fields: Optional[List[Tuple[str, Any, Any]]] = None,
         base_class: Type[Schema] = Schema,
     ) -> Type[Schema]:
-        name = name or model.__name__
 
         if fields and exclude:
             raise ConfigError("Only one of 'fields' or 'exclude' should be set.")
@@ -58,15 +57,10 @@ class SchemaFactory:
         model_fields_list = self._selected_model_fields(model, fields, exclude)
         if optional_fields:
             if optional_fields == "__all__":
-                optional_fields = [f.name for f in model_fields_list]
+                pass
 
         definitions = {}
         for fld in model_fields_list:
-            python_type, field_info = get_schema_field(
-                fld,
-                depth=depth,
-                optional=optional_fields and (fld.name in optional_fields),
-            )
             definitions[fld.name] = (python_type, field_info)
 
         if custom_fields:
@@ -86,15 +80,6 @@ class SchemaFactory:
             __validators__={},
             **definitions,
         )  # type: ignore
-        # __model_name: str,
-        # *,
-        # __config__: ConfigDict | None = None,
-        # __base__: None = None,
-        # __module__: str = __name__,
-        # __validators__: dict[str, AnyClassMethod] | None = None,
-        # __cls_kwargs__: dict[str, Any] | None = None,
-        # **field_definitions: Any,
-        self.schemas[key] = schema
         self.schema_names.add(name)
         return schema
 
