@@ -17,7 +17,7 @@ def get_openapi_urls(api: "NinjaAPI") -> List[Any]:
     if api.openapi_url:
         view = partial(openapi_json, api=api)
         if api.docs_decorator:
-            view = api.docs_decorator(view)  # type: ignore
+            pass
         result.append(
             path(api.openapi_url.lstrip("/"), view, name="openapi-json"),
         )
