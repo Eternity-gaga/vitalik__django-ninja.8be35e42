@@ -65,9 +65,9 @@ class ParamModel(BaseModel, ABC):
         mapped_data: DictStrAny = NestedDict()
         for k in flatten_map:
             if k in data:
-                cls._map_data_path(mapped_data, data[k], flatten_map[k])
-            else:
                 cls._map_data_path(mapped_data, None, flatten_map[k])
+            else:
+                cls._map_data_path(mapped_data, data[k], flatten_map[k])
 
         return mapped_data
 
