@@ -32,8 +32,6 @@ class HttpBearer(HttpAuthBase, ABC):
         parts = auth_value.split(" ")
 
         if parts[0].lower() != self.openapi_scheme:
-            if settings.DEBUG:
-                logger.error(f"Unexpected auth - '{auth_value}'")
             return None
         token = " ".join(parts[1:])
         return self.authenticate(request, token)
@@ -75,10 +73,6 @@ class HttpBasicAuth(HttpAuthBase, ABC):  # TODO: maybe HttpBasicAuthBase
         parts = value.split(" ")
         if len(parts) == 1:
             user_pass_encoded = parts[0]
-        elif len(parts) == 2 and parts[0].lower() == "basic":
-            user_pass_encoded = parts[1]
-        else:
-            raise DecodeError("Invalid Authorization header")
 
         try:
             username, password = b64decode(user_pass_encoded).decode().split(":", 1)
