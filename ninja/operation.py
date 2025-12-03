@@ -241,8 +241,6 @@ class Operation:
                 errors.extend(items)
         if errors:
             raise ValidationError(errors)
-        if self.signature.response_arg:
-            values[self.signature.response_arg] = temporal_response
         return values
 
     def _create_response_model_multiple(
