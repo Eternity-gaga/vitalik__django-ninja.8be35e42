@@ -156,36 +156,6 @@ class OpenAPISchema(dict):
         required = set(schema.get("required", []))
         properties = schema["properties"]
 
-        for name, details in properties.items():
-            is_required = name in required
-            p_name: str
-            p_schema: DictStrAny
-            p_required: bool
-            for p_name, p_schema, p_required in flatten_properties(
-                name, details, is_required, schema.get("$defs", {})
-            ):
-                if not p_schema.get("include_in_schema", True):
-                    continue
-
-                param = {
-                    "in": model.__ninja_param_source__,
-                    "name": p_name,
-                    "schema": p_schema,
-                    "required": p_required,
-                }
-
-                # copy description from schema description to param description
-                if "description" in p_schema:
-                    param["description"] = p_schema["description"]
-                if "examples" in p_schema:
-                    param["examples"] = p_schema["examples"]
-                elif "example" in p_schema:
-                    param["example"] = p_schema["example"]
-                if "deprecated" in p_schema:
-                    param["deprecated"] = p_schema["deprecated"]
-
-                result.append(param)
-
         return result
 
     def _flatten_schema(self, model: TModel) -> DictStrAny:
