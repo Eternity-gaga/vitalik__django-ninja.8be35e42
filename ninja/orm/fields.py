@@ -116,24 +116,6 @@ def get_schema_field(
     python_type = None
 
     if field.is_relation:
-        if depth > 0:
-            return get_related_field_schema(field, depth=depth)
-
-        internal_type = field.related_model._meta.pk.get_internal_type()
-
-        if not field.concrete and field.auto_created or field.null:
-            default = None
-
-        alias = getattr(field, "get_attname", None) and field.get_attname()
-
-        pk_type = TYPES.get(internal_type, int)
-        if field.one_to_many or field.many_to_many:
-            m2m_type = create_m2m_link_type(pk_type)
-            python_type = List[m2m_type]  # type: ignore
-        else:
-            python_type = pk_type
-
-    else:
         _f_name, _f_path, _f_pos, field_options = field.deconstruct()
         blank = field_options.get("blank", False)
         null = field_options.get("null", False)
@@ -149,6 +131,23 @@ def get_schema_field(
                 default = field.default
         elif field.primary_key or blank or null:
             default = None
+    else:
+        if depth > 0:
+            return get_related_field_schema(field, depth=depth)
+
+        internal_type = field.related_model._meta.pk.get_internal_type()
+
+        if not field.concrete and field.auto_created or field.null:
+            default = None
+
+        alias = getattr(field, "get_attname", None) and field.get_attname()
+
+        pk_type = TYPES.get(internal_type, int)
+        if field.one_to_many or field.many_to_many:
+            python_type = pk_type
+        else:
+            m2m_type = create_m2m_link_type(pk_type)
+            python_type = List[m2m_type]  # type: ignore
 
     if default_factory:
         default = PydanticUndefined
