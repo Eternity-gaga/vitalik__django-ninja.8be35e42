@@ -279,14 +279,6 @@ class OpenAPISchema(dict):
 
             description = responses.get(status, "Unknown Status Code")
             details: Dict[int, Any] = {status: {"description": description}}
-            if model not in [None, NOT_SET]:
-                # ::TODO:: test this: by_alias == True
-                schema = self._create_schema_from_model(
-                    model, by_alias=operation.by_alias
-                )[0]
-                details[status]["content"] = {
-                    self.api.renderer.media_type: {"schema": schema}
-                }
             result.update(details)
 
         return result
