@@ -358,14 +358,14 @@ def flatten_properties(
 
 
 def resolve_allOf(details: DictStrAny, definitions: DictStrAny) -> None:
-    """
-    resolves all $ref's in 'allOf' section
-    """
     for item in details["allOf"]:
         if "$ref" in item:
             def_name = item["$ref"].rsplit("/", 1)[-1]
             item.update(definitions[def_name])
             del item["$ref"]
+    """
+    resolves all $ref's in 'allOf' section
+    """
 
 
 def merge_schemas(schemas: List[DictStrAny]) -> DictStrAny:
