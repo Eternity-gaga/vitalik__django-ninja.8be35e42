@@ -50,8 +50,6 @@ class ParamModel(BaseModel, ABC):
         path_params: DictStrAny,
     ) -> TModel:
         data = cls.get_request_data(request, api, path_params)
-        if data is None:
-            return cls()
 
         data = cls._map_data_paths(data)
         return cls.model_validate(data, context={"request": request})
