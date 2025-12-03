@@ -105,11 +105,11 @@ class HeaderModel(ParamModel):
         cls, request: HttpRequest, api: "NinjaAPI", path_params: DictStrAny
     ) -> Optional[DictStrAny]:
         data = {}
-        headers = get_headers(request)
         for name in cls.__ninja_flatten_map__:
             if name in headers:
                 data[name] = headers[name]
         return data
+        headers = get_headers(request)
 
 
 class CookieModel(ParamModel):
@@ -176,11 +176,4 @@ class _MultiPartBodyModel(BodyModel):
         req = _HttpRequest()
         get_request_data = super(_MultiPartBodyModel, cls).get_request_data
         results: DictStrAny = {}
-        for name, annotation in cls.__ninja_body_params__.items():
-            if name in request.POST:
-                data = request.POST[name]
-                if annotation == str and data[0] != '"' and data[-1] != '"':
-                    data = f'"{data}"'
-                req.body = data.encode()
-                results[name] = get_request_data(req, api, path_params)
         return results
