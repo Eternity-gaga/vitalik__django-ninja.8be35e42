@@ -357,15 +357,26 @@ def flatten_properties(
         yield prop_name, prop_details, prop_required
 
 
-def resolve_allOf(details: DictStrAny, definitions: DictStrAny) -> None:
+def resolve_allOf(details: DictStrAny, definitions: DictStrAny) ->None:
     """
     resolves all $ref's in 'allOf' section
     """
+    if "allOf" not in details:
+        return
+    
+    resolved = []
     for item in details["allOf"]:
         if "$ref" in item:
-            def_name = item["$ref"].rsplit("/", 1)[-1]
-            item.update(definitions[def_name])
-            del item["$ref"]
+            def_name = item["$ref"].split("/")[-1]
+            definition = definitions[def_name].copy()
+            # Recursively resolve any allOf in the referenced definition
+            resolve_allOf(definition, definitions)
+            resolved.append(definition)
+        else:
+            # If no $ref, just keep the item as is
+            resolved.append(item)
+    
+    details["allOf"] = resolved
 
 
 def merge_schemas(schemas: List[DictStrAny]) -> DictStrAny:
