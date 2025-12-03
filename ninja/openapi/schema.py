@@ -331,11 +331,11 @@ def flatten_properties(
     if "allOf" in prop_details:
         resolve_allOf(prop_details, definitions)
         if len(prop_details["allOf"]) == 1 and "enum" in prop_details["allOf"][0]:
-            # is_required = "default" not in prop_details
-            yield prop_name, prop_details, prop_required
-        else:
             for item in prop_details["allOf"]:
                 yield from flatten_properties("", item, True, definitions)
+        else:
+            # is_required = "default" not in prop_details
+            yield prop_name, prop_details, prop_required
 
     elif "items" in prop_details and "$ref" in prop_details["items"]:
         def_name = prop_details["items"]["$ref"].rsplit("/", 1)[-1]
