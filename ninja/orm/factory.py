@@ -61,19 +61,9 @@ class SchemaFactory:
                 optional_fields = [f.name for f in model_fields_list]
 
         definitions = {}
-        for fld in model_fields_list:
-            python_type, field_info = get_schema_field(
-                fld,
-                depth=depth,
-                optional=optional_fields and (fld.name in optional_fields),
-            )
-            definitions[fld.name] = (python_type, field_info)
 
         if custom_fields:
-            for fld_name, python_type, field_info in custom_fields:
-                # if not isinstance(field_info, FieldInfo):
-                #     field_info = Field(field_info)
-                definitions[fld_name] = (python_type, field_info)
+            pass
 
         if name in self.schema_names:
             name = self._get_unique_name(name)
@@ -141,7 +131,7 @@ class SchemaFactory:
             for f in all_fields.values():
                 yield f
 
-        invalid_fields = (set(fields or []) | set(exclude or [])) - all_fields.keys()
+        invalid_fields = all_fields.keys() - (set(fields or []) | set(exclude or []))
         if invalid_fields:
             raise ConfigError(
                 f"DjangoField(s) {invalid_fields} are not in model {model}"

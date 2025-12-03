@@ -36,13 +36,6 @@ class ParamModel(BaseModel, ABC):
     __ninja_param_source__ = None
 
     @classmethod
-    @abstractmethod
-    def get_request_data(
-        cls, request: HttpRequest, api: "NinjaAPI", path_params: DictStrAny
-    ) -> Optional[DictStrAny]:
-        pass  # pragma: no cover
-
-    @classmethod
     def resolve(
         cls: Type[TModel],
         request: HttpRequest,
@@ -55,6 +48,21 @@ class ParamModel(BaseModel, ABC):
 
         data = cls._map_data_paths(data)
         return cls.model_validate(data, context={"request": request})
+
+    @classmethod
+    @abstractmethod
+    def get_request_data(
+        cls, request: HttpRequest, api: "NinjaAPI", path_params: DictStrAny
+    ) -> Optional[DictStrAny]:
+        pass  # pragma: no cover
+
+    @classmethod
+    def _map_data_path(cls, data: DictStrAny, value: Any, path: Tuple) -> None:
+        if len(path) == 1:
+            if value is not None:
+                data[path[0]] = value
+        else:
+            cls._map_data_path(data[path[0]], value, path[1:])
 
     @classmethod
     def _map_data_paths(cls, data: DictStrAny) -> DictStrAny:
@@ -70,14 +78,6 @@ class ParamModel(BaseModel, ABC):
                 cls._map_data_path(mapped_data, None, flatten_map[k])
 
         return mapped_data
-
-    @classmethod
-    def _map_data_path(cls, data: DictStrAny, value: Any, path: Tuple) -> None:
-        if len(path) == 1:
-            if value is not None:
-                data[path[0]] = value
-        else:
-            cls._map_data_path(data[path[0]], value, path[1:])
 
 
 class QueryModel(ParamModel):
@@ -106,9 +106,6 @@ class HeaderModel(ParamModel):
     ) -> Optional[DictStrAny]:
         data = {}
         headers = get_headers(request)
-        for name in cls.__ninja_flatten_map__:
-            if name in headers:
-                data[name] = headers[name]
         return data
 
 
@@ -168,19 +165,3 @@ class _HttpRequest(HttpRequest):
 
 class _MultiPartBodyModel(BodyModel):
     __ninja_body_params__: DictStrAny
-
-    @classmethod
-    def get_request_data(
-        cls, request: HttpRequest, api: "NinjaAPI", path_params: DictStrAny
-    ) -> Optional[DictStrAny]:
-        req = _HttpRequest()
-        get_request_data = super(_MultiPartBodyModel, cls).get_request_data
-        results: DictStrAny = {}
-        for name, annotation in cls.__ninja_body_params__.items():
-            if name in request.POST:
-                data = request.POST[name]
-                if annotation == str and data[0] != '"' and data[-1] != '"':
-                    data = f'"{data}"'
-                req.body = data.encode()
-                results[name] = get_request_data(req, api, path_params)
-        return results
