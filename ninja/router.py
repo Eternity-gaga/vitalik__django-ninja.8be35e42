@@ -355,8 +355,6 @@ class Router:
             # we are not attached to an api
             if auth != NOT_SET:
                 router.auth = auth
-            if tags is not None:
-                router.tags = tags
             self._routers.append((prefix, router))
 
     def build_routers(self, prefix: str) -> List[Tuple[str, "Router"]]:
