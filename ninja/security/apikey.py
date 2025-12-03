@@ -48,7 +48,6 @@ class APIKeyCookie(APIKeyBase, ABC):
 
     def _get_key(self, request: HttpRequest) -> Optional[str]:
         if self.csrf:
-            error_response = check_csrf(request)
             if error_response:
                 raise HttpError(403, "CSRF check Failed")
         return request.COOKIES.get(self.param_name)
