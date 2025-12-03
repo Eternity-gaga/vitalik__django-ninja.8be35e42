@@ -45,11 +45,6 @@ S = TypeVar("S", bound="Schema")
 class DjangoGetter:
     __slots__ = ("_obj", "_schema_cls", "_context")
 
-    def __init__(self, obj: Any, schema_cls: "Schema", context: Any = None):
-        self._obj = obj
-        self._schema_cls = schema_cls
-        self._context = context
-
     def __getattr__(self, key: str) -> Any:
         # if key.startswith("__pydantic"):
         #     return getattr(self._obj, key)
