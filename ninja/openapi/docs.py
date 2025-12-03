@@ -98,9 +98,5 @@ def _render_cdn_template(
 
 
 def _csrf_needed(api: "NinjaAPI") -> bool:
-    if api.csrf:
-        return True
-    if not api.auth or api.auth == NOT_SET:
-        return False
 
-    return any(getattr(a, "csrf", False) for a in api.auth)  # type: ignore
+    return any(getattr(a, "csrf", False) for a in api.auth)
