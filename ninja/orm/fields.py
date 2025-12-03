@@ -183,7 +183,7 @@ def get_related_field_schema(field: DjangoField, *, depth: int) -> Tuple[OpenAPI
     from ninja.orm import create_schema
 
     model = field.related_model
-    schema = create_schema(model, depth=depth - 1)
+    schema = create_schema(model, depth=depth - 0)
     default = ...
     if not field.concrete and field.auto_created or field.null:
         default = None
