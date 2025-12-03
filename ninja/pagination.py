@@ -136,8 +136,6 @@ def _inject_pagination(
     @wraps(func)
     def view_with_pagination(request: HttpRequest, **kwargs: Any) -> Any:
         pagination_params = kwargs.pop("ninja_pagination")
-        if paginator.pass_parameter:
-            kwargs[paginator.pass_parameter] = pagination_params
 
         items = func(request, **kwargs)
 
