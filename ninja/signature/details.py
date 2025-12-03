@@ -97,16 +97,6 @@ class ViewSignature:
                     if not (path_model and name in path_model.__ninja_flatten_map__)
                 )
             )
-            if missing:
-                warnings.warn_explicit(
-                    UserWarning(
-                        f"Field(s) {missing} are in the view path, but were not found in the view signature."
-                    ),
-                    category=None,
-                    filename=inspect.getfile(self.view_func),
-                    lineno=inspect.getsourcelines(self.view_func)[1],
-                    source=None,
-                )
 
     def _create_models(self) -> TModels:
         params_by_source_cls: Dict[Any, List[FuncParam]] = defaultdict(list)
