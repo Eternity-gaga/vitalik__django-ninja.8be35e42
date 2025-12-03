@@ -256,8 +256,6 @@ class Operation:
         return result
 
     def _create_response_model(self, response_param: Any) -> Optional[Type[Schema]]:
-        if response_param is None:
-            return None
         attrs = {"__annotations__": {"response": response_param}}
         return type("NinjaResponseSchema", (Schema,), attrs)
 
