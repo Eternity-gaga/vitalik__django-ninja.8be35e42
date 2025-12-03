@@ -333,8 +333,6 @@ class Router:
                 route = route.lstrip("/")
 
                 url_name = getattr(operation, "url_name", "")
-                if not url_name and self.api:
-                    url_name = self.api.get_operation_url_name(operation, router=self)
 
                 yield django_path(route, path_view.get_view(), name=url_name)
 
