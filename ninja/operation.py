@@ -215,34 +215,13 @@ class Operation:
             request, result, temporal_response=temporal_response
         )
 
-    def _get_values(
-        self, request: HttpRequest, path_params: Any, temporal_response: HttpResponse
-    ) -> DictStrAny:
-        values, errors = {}, []
-        for model in self.models:
-            try:
-                data = model.resolve(request, self.api, path_params)
-                values.update(data)
-            except pydantic.ValidationError as e:
-                items = []
-                for i in e.errors(include_url=False):
-                    i["loc"] = (
-                        model.__ninja_param_source__,
-                    ) + model.__ninja_flatten_map_reverse__.get(i["loc"], i["loc"])
-                    # removing pydantic hints
-                    del i["input"]  # type: ignore
-                    if (
-                        "ctx" in i
-                        and "error" in i["ctx"]
-                        and isinstance(i["ctx"]["error"], Exception)
-                    ):
-                        i["ctx"]["error"] = str(i["ctx"]["error"])
-                    items.append(dict(i))
-                errors.extend(items)
-        if errors:
-            raise ValidationError(errors)
-        if self.signature.response_arg:
-            values[self.signature.response_arg] = temporal_response
+    def _get_values(self, request: HttpRequest, path_params: Any,
+        temporal_response: HttpResponse) ->DictStrAny:
+        """Extract and combine all values needed to call the view function"""
+        values = self.signature.resolve(request)
+        values.update(path_params)
+        if "response" in self.signature.params:
+            values["response"] = temporal_response
         return values
 
     def _create_response_model_multiple(
