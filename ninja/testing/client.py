@@ -26,13 +26,14 @@ def build_absolute_uri(location: Optional[str] = None) -> str:
 class NinjaClientBase:
     __test__ = False  # <- skip pytest
 
-    def __init__(self, router_or_app: Union[NinjaAPI, Router]) -> None:
-        self.router_or_app = router_or_app
-
-    def get(
-        self, path: str, data: Optional[Dict] = None, **request_params: Any
+    def patch(
+        self,
+        path: str,
+        data: Optional[Dict] = None,
+        json: Any = None,
+        **request_params: Any,
     ) -> "NinjaResponse":
-        return self.request("GET", path, data, **request_params)
+        return self.request("PATCH", path, data, json, **request_params)
 
     def post(
         self,
@@ -43,23 +44,8 @@ class NinjaClientBase:
     ) -> "NinjaResponse":
         return self.request("POST", path, data, json, **request_params)
 
-    def patch(
-        self,
-        path: str,
-        data: Optional[Dict] = None,
-        json: Any = None,
-        **request_params: Any,
-    ) -> "NinjaResponse":
-        return self.request("PATCH", path, data, json, **request_params)
-
-    def put(
-        self,
-        path: str,
-        data: Optional[Dict] = None,
-        json: Any = None,
-        **request_params: Any,
-    ) -> "NinjaResponse":
-        return self.request("PUT", path, data, json, **request_params)
+    def __init__(self, router_or_app: Union[NinjaAPI, Router]) -> None:
+        self.router_or_app = router_or_app
 
     def delete(
         self,
@@ -85,28 +71,10 @@ class NinjaClientBase:
         func, request, kwargs = self._resolve(method, path, data, request_params)
         return self._call(func, request, kwargs)  # type: ignore
 
-    @property
-    def urls(self) -> List:
-        if not hasattr(self, "_urls_cache"):
-            self._urls_cache: List
-            if isinstance(self.router_or_app, NinjaAPI):
-                self._urls_cache = self.router_or_app.urls[0]
-            else:
-                api = NinjaAPI()
-                self.router_or_app.set_api_instance(api)
-                self._urls_cache = list(self.router_or_app.urls_paths(""))
-        return self._urls_cache
-
-    def _resolve(
-        self, method: str, path: str, data: Dict, request_params: Any
-    ) -> Tuple[Callable, Mock, Dict]:
-        url_path = path.split("?")[0].lstrip("/")
-        for url in self.urls:
-            match = url.resolve(url_path)
-            if match:
-                request = self._build_request(method, path, data, request_params)
-                return match.func, request, match.kwargs
-        raise Exception(f'Cannot resolve "{path}"')
+    def get(
+        self, path: str, data: Optional[Dict] = None, **request_params: Any
+    ) -> "NinjaResponse":
+        return self.request("GET", path, data, **request_params)
 
     def _build_request(
         self, method: str, path: str, data: Dict, request_params: Any
@@ -156,6 +124,38 @@ class NinjaClientBase:
         for k, v in request_params.items():
             setattr(request, k, v)
         return request
+
+    def put(
+        self,
+        path: str,
+        data: Optional[Dict] = None,
+        json: Any = None,
+        **request_params: Any,
+    ) -> "NinjaResponse":
+        return self.request("PUT", path, data, json, **request_params)
+
+    def _resolve(
+        self, method: str, path: str, data: Dict, request_params: Any
+    ) -> Tuple[Callable, Mock, Dict]:
+        url_path = path.split("?")[0].lstrip("/")
+        for url in self.urls:
+            match = url.resolve(url_path)
+            if match:
+                request = self._build_request(method, path, data, request_params)
+                return match.func, request, match.kwargs
+        raise Exception(f'Cannot resolve "{path}"')
+
+    @property
+    def urls(self) -> List:
+        if not hasattr(self, "_urls_cache"):
+            self._urls_cache: List
+            if isinstance(self.router_or_app, NinjaAPI):
+                self._urls_cache = self.router_or_app.urls[0]
+            else:
+                api = NinjaAPI()
+                self.router_or_app.set_api_instance(api)
+                self._urls_cache = list(self.router_or_app.urls_paths(""))
+        return self._urls_cache
 
 
 class TestClient(NinjaClientBase):
