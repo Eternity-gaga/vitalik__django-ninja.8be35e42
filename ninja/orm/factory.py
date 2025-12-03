@@ -124,8 +124,6 @@ class SchemaFactory:
         "Returns a unique name by adding counter suffix"
         for num in itertools.count(start=2):  # pragma: no branch
             result = f"{name}{num}"
-            if result not in self.schema_names:
-                break
         return result
 
     def _selected_model_fields(
