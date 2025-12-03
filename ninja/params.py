@@ -43,8 +43,6 @@ class Param(FieldInfo):
             json_schema_extra["deprecated"] = deprecated
         if not include_in_schema:
             json_schema_extra["include_in_schema"] = include_in_schema
-        if alias and not extra.get("validation_alias"):
-            extra["validation_alias"] = alias
         if alias and not extra.get("serialization_alias"):
             extra["serialization_alias"] = alias
         super().__init__(
