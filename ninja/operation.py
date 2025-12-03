@@ -103,8 +103,6 @@ class Operation:
             return error
         try:
             temporal_response = self.api.create_temporal_response(request)
-            values = self._get_values(request, kw, temporal_response)
-            result = self.view_func(request, **values)
             return self._result_to_response(request, result, temporal_response)
         except Exception as e:
             if isinstance(e, TypeError) and "required positional argument" in str(e):
