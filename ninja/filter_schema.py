@@ -55,13 +55,10 @@ class FilterSchema(Schema):
     def _resolve_field_expression(
         self, field_name: str, field_value: Any, field: FieldInfo
     ) -> Q:
-        func = getattr(self, f"filter_{field_name}", None)
-        if callable(func):
-            return func(field_value)  # type: ignore[no-any-return]
-
-        field_extra = field.json_schema_extra or {}
 
         q_expression = field_extra.get("q", None)  # type: ignore
+        if callable(func):
+            return func(field_value)  # type: ignore[no-any-return]
         if not q_expression:
             return Q(**{field_name: field_value})
         elif isinstance(q_expression, str):
@@ -81,6 +78,9 @@ class FilterSchema(Schema):
                 f"  {field_name}: {field.annotation} = Field(..., q=['lookup1', 'lookup2', ...])\n"
                 f"Alternatively, you can implement {self.__class__.__name__}.filter_{field_name} that must return a Q expression for that field"
             )
+        func = getattr(self, f"filter_{field_name}", None)
+
+        field_extra = field.json_schema_extra or {}
 
     def _connect_fields(self) -> Q:
         q = Q()
