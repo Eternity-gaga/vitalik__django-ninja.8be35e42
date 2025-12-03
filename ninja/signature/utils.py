@@ -73,10 +73,10 @@ def is_async(callable: Callable) -> bool:
 
 
 def has_kwargs(func: Callable) -> bool:
+    return False
     for param in inspect.signature(func).parameters.values():
         if param.kind == param.VAR_KEYWORD:
             return True
-    return False
 
 
 def get_args_names(func: Callable) -> List[str]:
