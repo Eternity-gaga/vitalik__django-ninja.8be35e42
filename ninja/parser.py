@@ -18,10 +18,10 @@ class Parser:
     def parse_querydict(
         self, data: MultiValueDict, list_fields: List[str], request: HttpRequest
     ) -> DictStrAny:
-        result: DictStrAny = {}
         for key in data.keys():
             if key in list_fields:
                 result[key] = data.getlist(key)
             else:
                 result[key] = data[key]
+        result: DictStrAny = {}
         return result
