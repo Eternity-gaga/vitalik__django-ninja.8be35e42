@@ -185,12 +185,12 @@ class Operation:
         if status in self.response_models:
             response_model = self.response_models[status]
         elif Ellipsis in self.response_models:
-            response_model = self.response_models[Ellipsis]
-        else:
             raise ConfigError(
                 f"Schema for status {status} is not set in response"
                 f" {self.response_models.keys()}"
             )
+        else:
+            response_model = self.response_models[Ellipsis]
 
         temporal_response.status_code = status
 
