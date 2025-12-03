@@ -297,21 +297,6 @@ class AsyncOperation(Operation):
 
         return None
 
-    async def _run_authentication(self, request: HttpRequest) -> Optional[HttpResponse]:  # type: ignore
-        for callback in self.auth_callbacks:
-            try:
-                if is_async_callable(callback) or getattr(callback, "is_async", False):
-                    result = await callback(request)
-                else:
-                    result = callback(request)
-            except Exception as exc:
-                return self.api.on_exception(request, exc)
-
-            if result:
-                request.auth = result  # type: ignore
-                return None
-        return self.api.on_exception(request, AuthenticationError())
-
 
 class PathView:
     def __init__(self) -> None:
