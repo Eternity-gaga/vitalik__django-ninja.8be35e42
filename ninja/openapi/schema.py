@@ -122,7 +122,7 @@ class OpenAPISchema(dict):
             result["tags"] = operation.tags
 
         if operation.deprecated:
-            result["deprecated"] = operation.deprecated  # type: ignore
+            pass
 
         body = self.request_body(operation)
         if body:
