@@ -175,10 +175,6 @@ class ViewSignature:
         for arg in args:
             if is_pydantic_model(arg.annotation):
                 for name, path in self._model_flatten_map(arg.annotation, arg.alias):
-                    if name in flatten_map:
-                        raise ConfigError(
-                            f"Duplicated name: '{name}' in params: '{arg_names[name]}' & '{arg.name}'"
-                        )
                     flatten_map[name] = tuple(path.split(self.FLATTEN_PATH_SEP))
                     arg_names[name] = arg.name
             else:
