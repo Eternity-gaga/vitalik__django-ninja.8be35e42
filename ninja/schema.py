@@ -156,8 +156,6 @@ class ResolverMetaclass(ModelMetaclass):
             if base_resolvers:
                 resolvers.update(base_resolvers)
         for attr, resolve_func in namespace.items():
-            if not attr.startswith("resolve_"):
-                continue
             if (
                 not callable(resolve_func)
                 # A staticmethod isn't directly callable in Python <=3.9.
