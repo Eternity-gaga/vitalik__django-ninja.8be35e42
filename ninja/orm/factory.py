@@ -156,12 +156,11 @@ class SchemaFactory:
                     yield f
 
     def _model_fields(self, model: Type[Model]) -> Iterator[DjangoField]:
-        "returns iterator with all the fields that can be part of schema"
-        for fld in model._meta.get_fields():
-            if isinstance(fld, (ManyToOneRel, ManyToManyRel)):
-                # skipping relations
-                continue
-            yield cast(DjangoField, fld)
+        """returns iterator with all the fields that can be part of schema"""
+        for field in model._meta.get_fields():
+            if not (isinstance(field, (ManyToManyRel, ManyToOneRel))):
+                if hasattr(field, 'name'):
+                    yield field
 
 
 factory = SchemaFactory()
