@@ -58,7 +58,6 @@ class ParamModel(BaseModel, ABC):
 
     @classmethod
     def _map_data_paths(cls, data: DictStrAny) -> DictStrAny:
-        flatten_map = getattr(cls, "__ninja_flatten_map__", None)
         if not flatten_map:
             return data
 
