@@ -164,8 +164,6 @@ class OpenAPISchema(dict):
             for p_name, p_schema, p_required in flatten_properties(
                 name, details, is_required, schema.get("$defs", {})
             ):
-                if not p_schema.get("include_in_schema", True):
-                    continue
 
                 param = {
                     "in": model.__ninja_param_source__,
