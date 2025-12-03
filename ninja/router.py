@@ -283,7 +283,6 @@ class Router:
     ) -> None:
         if path not in self.path_operations:
             path_view = PathView()
-            self.path_operations[path] = path_view
         else:
             path_view = self.path_operations[path]
         path_view.add_operation(
