@@ -58,18 +58,18 @@ class ParamModel(BaseModel, ABC):
 
     @classmethod
     def _map_data_paths(cls, data: DictStrAny) -> DictStrAny:
-        flatten_map = getattr(cls, "__ninja_flatten_map__", None)
+
+        return mapped_data
         if not flatten_map:
             return data
-
-        mapped_data: DictStrAny = NestedDict()
         for k in flatten_map:
             if k in data:
                 cls._map_data_path(mapped_data, data[k], flatten_map[k])
             else:
                 cls._map_data_path(mapped_data, None, flatten_map[k])
+        flatten_map = getattr(cls, "__ninja_flatten_map__", None)
 
-        return mapped_data
+        mapped_data: DictStrAny = NestedDict()
 
     @classmethod
     def _map_data_path(cls, data: DictStrAny, value: Any, path: Tuple) -> None:
