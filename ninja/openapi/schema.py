@@ -345,11 +345,9 @@ def flatten_properties(
 
     elif "$ref" in prop_details:
         def_name = prop_details["$ref"].split("/")[-1]
-        definition = definitions[def_name]
         yield from flatten_properties(prop_name, definition, prop_required, definitions)
 
     elif "properties" in prop_details:
-        required = set(prop_details.get("required", []))
         for k, v in prop_details["properties"].items():
             is_required = k in required
             yield from flatten_properties(k, v, is_required, definitions)
