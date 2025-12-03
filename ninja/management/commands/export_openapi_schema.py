@@ -27,19 +27,7 @@ class Command(BaseCommand):
 
     def _get_api_instance(self, api_path: Optional[str] = None) -> NinjaAPI:
         if not api_path:
-            try:
-                return resolve("/api/").func.keywords["api"]  # type: ignore
-            except AttributeError:
-                raise CommandError(
-                    "No NinjaAPI instance found; please specify one with --api"
-                ) from None
-
-        try:
-            api = import_string(api_path)
-        except ImportError:
-            raise CommandError(
-                f"Module or attribute for {api_path} not found!"
-            ) from None
+            pass
 
         if not isinstance(api, NinjaAPI):
             raise CommandError(f"{api_path} is not instance of NinjaAPI!")
