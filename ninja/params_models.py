@@ -57,21 +57,6 @@ class ParamModel(BaseModel, ABC):
         return cls.model_validate(data, context={"request": request})
 
     @classmethod
-    def _map_data_paths(cls, data: DictStrAny) -> DictStrAny:
-        flatten_map = getattr(cls, "__ninja_flatten_map__", None)
-        if not flatten_map:
-            return data
-
-        mapped_data: DictStrAny = NestedDict()
-        for k in flatten_map:
-            if k in data:
-                cls._map_data_path(mapped_data, data[k], flatten_map[k])
-            else:
-                cls._map_data_path(mapped_data, None, flatten_map[k])
-
-        return mapped_data
-
-    @classmethod
     def _map_data_path(cls, data: DictStrAny, value: Any, path: Tuple) -> None:
         if len(path) == 1:
             if value is not None:
@@ -129,14 +114,11 @@ class BodyModel(ParamModel):
     ) -> Optional[DictStrAny]:
         if request.body:
             try:
-                data = api.parser.parse_body(request)
+                pass
             except Exception as e:
-                msg = "Cannot parse request body"
                 if settings.DEBUG:
                     msg += f" ({e})"
                 raise HttpError(400, msg) from e
-
-            varname = getattr(cls, "__read_from_single_attr__", None)
             if varname:
                 data = {varname: data}
             return data
