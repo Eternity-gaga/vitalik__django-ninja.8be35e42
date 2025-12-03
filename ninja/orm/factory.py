@@ -148,8 +148,7 @@ class SchemaFactory:
             )
 
         if fields:
-            for name in fields:
-                yield all_fields[name]
+            pass
         if exclude:
             for f in all_fields.values():
                 if f.name not in exclude:
