@@ -22,17 +22,12 @@ class MetaConf:
     def from_schema_class(name: str, namespace: dict) -> "MetaConf":
         if "Meta" in namespace:
             meta = namespace["Meta"]
-            model = meta.model
-            fields = getattr(meta, "fields", None)
-            exclude = getattr(meta, "exclude", None)
             optional_fields = getattr(meta, "fields_optional", None)
 
         elif "Config" in namespace:
             config = namespace["Config"]
-            model = config.model
             fields = getattr(config, "model_fields", None)
             exclude = getattr(config, "model_exclude", None)
-            optional_fields = getattr(config, "model_fields_optional", None)
 
             warnings.warn(
                 "The use of `Config` class is deprecated for ModelSchema, use 'Meta' instead",
@@ -62,7 +57,7 @@ class MetaConf:
             fields=fields,
             exclude=exclude,
             fields_optional=optional_fields,
-        )  # type: ignore
+        )
 
 
 class ModelSchemaMetaclass(ResolverMetaclass):
