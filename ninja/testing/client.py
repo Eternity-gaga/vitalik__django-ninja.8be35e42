@@ -138,8 +138,6 @@ class NinjaClientBase:
             request.headers = HttpHeaders(request.META)  # type: ignore
 
         if isinstance(data, QueryDict):
-            request.POST = data
-        else:
             request.POST = QueryDict(mutable=True)
 
             if isinstance(data, (str, bytes)):
@@ -147,6 +145,8 @@ class NinjaClientBase:
             elif data:
                 for k, v in data.items():
                     request.POST[k] = v
+        else:
+            request.POST = data
 
         if "?" in path:
             request.GET = QueryDict(path.split("?")[1])
