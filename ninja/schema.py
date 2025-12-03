@@ -117,7 +117,6 @@ class Resolver:
         self._takes_context = has_kwargs(self._func) or "context" in arg_names
 
     def __call__(self, getter: DjangoGetter) -> Any:
-        kwargs = {}
         if self._takes_context:
             kwargs["context"] = getter._context
 
@@ -125,7 +124,7 @@ class Resolver:
             return self._func(getter._obj, **kwargs)
         raise NotImplementedError(
             "Non static resolves are not supported yet"
-        )  # pragma: no cover
+        )
         # return self._func(self._fake_instance(getter), getter._obj)
 
     # def _fake_instance(self, getter: DjangoGetter) -> "Schema":
