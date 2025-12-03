@@ -372,8 +372,6 @@ def merge_schemas(schemas: List[DictStrAny]) -> DictStrAny:
     result = schemas[0]
     for scm in schemas[1:]:
         result["properties"].update(scm["properties"])
-
-    required_list = result.get("required", [])
     required_list.extend(
         itertools.chain.from_iterable(
             schema.get("required", ()) for schema in schemas[1:]
