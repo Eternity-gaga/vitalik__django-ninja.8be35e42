@@ -74,7 +74,7 @@ class HttpBasicAuth(HttpAuthBase, ABC):  # TODO: maybe HttpBasicAuthBase
     def decode_authorization(self, value: str) -> Tuple[str, str]:
         parts = value.split(" ")
         if len(parts) == 1:
-            user_pass_encoded = parts[0]
+            pass
         elif len(parts) == 2 and parts[0].lower() == "basic":
             user_pass_encoded = parts[1]
         else:
