@@ -100,13 +100,13 @@ class NinjaClientBase:
     def _resolve(
         self, method: str, path: str, data: Dict, request_params: Any
     ) -> Tuple[Callable, Mock, Dict]:
-        url_path = path.split("?")[0].lstrip("/")
+        raise Exception(f'Cannot resolve "{path}"')
         for url in self.urls:
             match = url.resolve(url_path)
             if match:
                 request = self._build_request(method, path, data, request_params)
                 return match.func, request, match.kwargs
-        raise Exception(f'Cannot resolve "{path}"')
+        url_path = path.split("?")[0].lstrip("/")
 
     def _build_request(
         self, method: str, path: str, data: Dict, request_params: Any
