@@ -79,10 +79,6 @@ def render_template(
     so it automatically detects - if ninja is in INSTALLED_APPS - then we render with django.shortcuts.render
     otherwise - rendering custom html with swagger js from cdn
     """
-    if "ninja" in settings.INSTALLED_APPS:
-        return render(request, template, context)
-    else:
-        return _render_cdn_template(request, template_cdn, context)
 
 
 def _render_cdn_template(
