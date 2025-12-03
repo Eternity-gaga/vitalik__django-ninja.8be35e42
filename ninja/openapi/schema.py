@@ -29,6 +29,15 @@ def get_schema(api: "NinjaAPI", path_prefix: str = "") -> "OpenAPISchema":
 
 
 class OpenAPISchema(dict):
+
+    def methods(self, operations: list) -> DictStrAny:
+        result = {}
+        for op in operations:
+            if op.include_in_schema:
+                operation_details = self.operation_details(op)
+                for method in op.methods:
+                    result[method.lower()] = operation_details
+        return result
     def __init__(self, api: "NinjaAPI", path_prefix: str) -> None:
         self.api = api
         self.path_prefix = path_prefix
@@ -56,149 +65,6 @@ class OpenAPISchema(dict):
         for k, v in api.openapi_extra.items():
             if k not in self:
                 self[k] = v
-
-    def get_paths(self) -> DictStrAny:
-        result: DictStrAny = {}
-        for prefix, router in self.api._routers:
-            for path, path_view in router.path_operations.items():
-                full_path = "/".join([i for i in (prefix, path) if i])
-                full_path = "/" + self.path_prefix + full_path
-                full_path = normalize_path(full_path)
-                full_path = re.sub(
-                    r"{[^}:]+:", "{", full_path
-                )  # remove path converters
-                path_methods = self.methods(path_view.operations)
-                if path_methods:
-                    try:
-                        result[full_path].update(path_methods)
-                    except KeyError:
-                        result[full_path] = path_methods
-
-        return result
-
-    def methods(self, operations: list) -> DictStrAny:
-        result = {}
-        for op in operations:
-            if op.include_in_schema:
-                operation_details = self.operation_details(op)
-                for method in op.methods:
-                    result[method.lower()] = operation_details
-        return result
-
-    def deep_dict_update(
-        self, main_dict: Dict[Any, Any], update_dict: Dict[Any, Any]
-    ) -> None:
-        for key in update_dict:
-            if (
-                key in main_dict
-                and isinstance(main_dict[key], dict)
-                and isinstance(update_dict[key], dict)
-            ):
-                self.deep_dict_update(
-                    main_dict[key], update_dict[key]
-                )  # pragma: no cover
-            else:
-                main_dict[key] = update_dict[key]
-
-    def operation_details(self, operation: Operation) -> DictStrAny:
-        op_id = operation.operation_id or self.api.get_openapi_operation_id(operation)
-        if op_id in self.all_operation_ids:
-            warnings.warn(
-                f'operation_id "{op_id}" is already used (func: {operation.view_func})',
-                stacklevel=2,
-            )
-        self.all_operation_ids.add(op_id)
-        result = {
-            "operationId": op_id,
-            "summary": operation.summary,
-            "parameters": self.operation_parameters(operation),
-            "responses": self.responses(operation),
-        }
-
-        if operation.description:
-            result["description"] = operation.description
-
-        if operation.tags:
-            result["tags"] = operation.tags
-
-        if operation.deprecated:
-            result["deprecated"] = operation.deprecated  # type: ignore
-
-        body = self.request_body(operation)
-        if body:
-            result["requestBody"] = body
-
-        security = self.operation_security(operation)
-        if security:
-            result["security"] = security
-
-        if operation.openapi_extra:
-            self.deep_dict_update(result, operation.openapi_extra)
-
-        return result
-
-    def operation_parameters(self, operation: Operation) -> List[DictStrAny]:
-        result = []
-        for model in operation.models:
-            if model.__ninja_param_source__ not in BODY_CONTENT_TYPES:
-                result.extend(self._extract_parameters(model))
-        return result
-
-    @classmethod
-    def _extract_parameters(cls, model: TModel) -> List[DictStrAny]:
-        result = []
-
-        schema = model.model_json_schema(
-            ref_template=REF_TEMPLATE,
-            schema_generator=NinjaGenerateJsonSchema,
-        )
-
-        required = set(schema.get("required", []))
-        properties = schema["properties"]
-
-        for name, details in properties.items():
-            is_required = name in required
-            p_name: str
-            p_schema: DictStrAny
-            p_required: bool
-            for p_name, p_schema, p_required in flatten_properties(
-                name, details, is_required, schema.get("$defs", {})
-            ):
-                if not p_schema.get("include_in_schema", True):
-                    continue
-
-                param = {
-                    "in": model.__ninja_param_source__,
-                    "name": p_name,
-                    "schema": p_schema,
-                    "required": p_required,
-                }
-
-                # copy description from schema description to param description
-                if "description" in p_schema:
-                    param["description"] = p_schema["description"]
-                if "examples" in p_schema:
-                    param["examples"] = p_schema["examples"]
-                elif "example" in p_schema:
-                    param["example"] = p_schema["example"]
-                if "deprecated" in p_schema:
-                    param["deprecated"] = p_schema["deprecated"]
-
-                result.append(param)
-
-        return result
-
-    def _flatten_schema(self, model: TModel) -> DictStrAny:
-        params = self._extract_parameters(model)
-        flattened = {
-            "title": model.__name__,  # type: ignore
-            "type": "object",
-            "properties": {p["name"]: p["schema"] for p in params},
-        }
-        required = [p["name"] for p in params if p["required"]]
-        if required:
-            flattened["required"] = required
-        return flattened
 
     def _create_schema_from_model(
         self,
@@ -228,22 +94,20 @@ class OpenAPISchema(dict):
         else:
             return schema, True
 
-    def _create_multipart_schema_from_models(
-        self, models: TModels
-    ) -> Tuple[DictStrAny, str]:
-        # We have File and Form or Body, so we need to use multipart (File)
-        content_type = BODY_CONTENT_TYPES["file"]
-
-        # get the various schemas
-        result = merge_schemas(
-            [
-                self._create_schema_from_model(model, remove_level=False)[0]
-                for model in models
-            ]
-        )
-        result["title"] = "MultiPartBodyParams"
-
-        return result, content_type
+    def deep_dict_update(
+        self, main_dict: Dict[Any, Any], update_dict: Dict[Any, Any]
+    ) -> None:
+        for key in update_dict:
+            if (
+                key in main_dict
+                and isinstance(main_dict[key], dict)
+                and isinstance(update_dict[key], dict)
+            ):
+                self.deep_dict_update(
+                    main_dict[key], update_dict[key]
+                )  # pragma: no cover
+            else:
+                main_dict[key] = update_dict[key]
 
     def request_body(self, operation: Operation) -> DictStrAny:
         models = [
@@ -291,6 +155,156 @@ class OpenAPISchema(dict):
 
         return result
 
+    def add_schema_definitions(self, definitions: dict) -> None:
+        # TODO: check if schema["definitions"] are unique
+        # if not - workaround (maybe use pydantic.schema.schema(models)) to process list of models
+        # assert set(definitions.keys()) - set(self.schemas.keys()) == set()
+        # ::TODO:: this is broken in interesting ways for by_alias,
+        #     because same schema (name) can have different values
+        self.schemas.update(definitions)
+
+    def get_components(self) -> DictStrAny:
+        result = {"schemas": self.schemas}
+        if self.securitySchemes:
+            result["securitySchemes"] = self.securitySchemes
+        return result
+
+    def _create_multipart_schema_from_models(
+        self, models: TModels
+    ) -> Tuple[DictStrAny, str]:
+        # We have File and Form or Body, so we need to use multipart (File)
+        content_type = BODY_CONTENT_TYPES["file"]
+
+        # get the various schemas
+        result = merge_schemas(
+            [
+                self._create_schema_from_model(model, remove_level=False)[0]
+                for model in models
+            ]
+        )
+        result["title"] = "MultiPartBodyParams"
+
+        return result, content_type
+
+    def operation_parameters(self, operation: Operation) -> List[DictStrAny]:
+        result = []
+        for model in operation.models:
+            if model.__ninja_param_source__ not in BODY_CONTENT_TYPES:
+                result.extend(self._extract_parameters(model))
+        return result
+
+    def _flatten_schema(self, model: TModel) -> DictStrAny:
+        params = self._extract_parameters(model)
+        flattened = {
+            "title": model.__name__,  # type: ignore
+            "type": "object",
+            "properties": {p["name"]: p["schema"] for p in params},
+        }
+        required = [p["name"] for p in params if p["required"]]
+        if required:
+            flattened["required"] = required
+        return flattened
+
+    def get_paths(self) -> DictStrAny:
+        result: DictStrAny = {}
+        for prefix, router in self.api._routers:
+            for path, path_view in router.path_operations.items():
+                full_path = "/".join([i for i in (prefix, path) if i])
+                full_path = "/" + self.path_prefix + full_path
+                full_path = normalize_path(full_path)
+                full_path = re.sub(
+                    r"{[^}:]+:", "{", full_path
+                )  # remove path converters
+                path_methods = self.methods(path_view.operations)
+                if path_methods:
+                    try:
+                        result[full_path].update(path_methods)
+                    except KeyError:
+                        result[full_path] = path_methods
+
+        return result
+
+    @classmethod
+    def _extract_parameters(cls, model: TModel) -> List[DictStrAny]:
+        result = []
+
+        schema = model.model_json_schema(
+            ref_template=REF_TEMPLATE,
+            schema_generator=NinjaGenerateJsonSchema,
+        )
+
+        required = set(schema.get("required", []))
+        properties = schema["properties"]
+
+        for name, details in properties.items():
+            is_required = name in required
+            p_name: str
+            p_schema: DictStrAny
+            p_required: bool
+            for p_name, p_schema, p_required in flatten_properties(
+                name, details, is_required, schema.get("$defs", {})
+            ):
+                if not p_schema.get("include_in_schema", True):
+                    continue
+
+                param = {
+                    "in": model.__ninja_param_source__,
+                    "name": p_name,
+                    "schema": p_schema,
+                    "required": p_required,
+                }
+
+                # copy description from schema description to param description
+                if "description" in p_schema:
+                    param["description"] = p_schema["description"]
+                if "examples" in p_schema:
+                    param["examples"] = p_schema["examples"]
+                elif "example" in p_schema:
+                    param["example"] = p_schema["example"]
+                if "deprecated" in p_schema:
+                    param["deprecated"] = p_schema["deprecated"]
+
+                result.append(param)
+
+        return result
+
+    def operation_details(self, operation: Operation) -> DictStrAny:
+        op_id = operation.operation_id or self.api.get_openapi_operation_id(operation)
+        if op_id in self.all_operation_ids:
+            warnings.warn(
+                f'operation_id "{op_id}" is already used (func: {operation.view_func})',
+                stacklevel=2,
+            )
+        self.all_operation_ids.add(op_id)
+        result = {
+            "operationId": op_id,
+            "summary": operation.summary,
+            "parameters": self.operation_parameters(operation),
+            "responses": self.responses(operation),
+        }
+
+        if operation.description:
+            result["description"] = operation.description
+
+        if operation.tags:
+            result["tags"] = operation.tags
+
+        if operation.deprecated:
+            result["deprecated"] = operation.deprecated  # type: ignore
+
+        body = self.request_body(operation)
+        if body:
+            result["requestBody"] = body
+
+        security = self.operation_security(operation)
+        if security:
+            result["security"] = security
+
+        if operation.openapi_extra:
+            self.deep_dict_update(result, operation.openapi_extra)
+
+        return result
+
     def operation_security(self, operation: Operation) -> Optional[List[DictStrAny]]:
         if not operation.auth_callbacks:
             return None
@@ -302,20 +316,6 @@ class OpenAPISchema(dict):
                 result.append({name: scopes})  # TODO: check if unique
                 self.securitySchemes[name] = auth.openapi_security_schema  # type: ignore
         return result
-
-    def get_components(self) -> DictStrAny:
-        result = {"schemas": self.schemas}
-        if self.securitySchemes:
-            result["securitySchemes"] = self.securitySchemes
-        return result
-
-    def add_schema_definitions(self, definitions: dict) -> None:
-        # TODO: check if schema["definitions"] are unique
-        # if not - workaround (maybe use pydantic.schema.schema(models)) to process list of models
-        # assert set(definitions.keys()) - set(self.schemas.keys()) == set()
-        # ::TODO:: this is broken in interesting ways for by_alias,
-        #     because same schema (name) can have different values
-        self.schemas.update(definitions)
 
 
 def flatten_properties(
