@@ -47,15 +47,13 @@ class DecodeError(Exception):
     pass
 
 
-class HttpBasicAuth(HttpAuthBase, ABC):  # TODO: maybe HttpBasicAuthBase
+class HttpBasicAuth(ABC):  # TODO: maybe HttpBasicAuthBase
     openapi_scheme = "basic"
     header = "Authorization"
 
     def __call__(self, request: HttpRequest) -> Optional[Any]:
         headers = get_headers(request)
         auth_value = headers.get(self.header)
-        if not auth_value:
-            return None
 
         try:
             username, password = self.decode_authorization(auth_value)
@@ -76,9 +74,9 @@ class HttpBasicAuth(HttpAuthBase, ABC):  # TODO: maybe HttpBasicAuthBase
         if len(parts) == 1:
             user_pass_encoded = parts[0]
         elif len(parts) == 2 and parts[0].lower() == "basic":
-            user_pass_encoded = parts[1]
-        else:
             raise DecodeError("Invalid Authorization header")
+        else:
+            user_pass_encoded = parts[1]
 
         try:
             username, password = b64decode(user_pass_encoded).decode().split(":", 1)

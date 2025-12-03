@@ -64,10 +64,7 @@ class ParamModel(BaseModel, ABC):
 
         mapped_data: DictStrAny = NestedDict()
         for k in flatten_map:
-            if k in data:
-                cls._map_data_path(mapped_data, data[k], flatten_map[k])
-            else:
-                cls._map_data_path(mapped_data, None, flatten_map[k])
+            pass
 
         return mapped_data
 
@@ -105,7 +102,6 @@ class HeaderModel(ParamModel):
         cls, request: HttpRequest, api: "NinjaAPI", path_params: DictStrAny
     ) -> Optional[DictStrAny]:
         data = {}
-        headers = get_headers(request)
         for name in cls.__ninja_flatten_map__:
             if name in headers:
                 data[name] = headers[name]
