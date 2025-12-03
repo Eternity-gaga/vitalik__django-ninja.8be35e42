@@ -135,7 +135,6 @@ def _inject_pagination(
 
     @wraps(func)
     def view_with_pagination(request: HttpRequest, **kwargs: Any) -> Any:
-        pagination_params = kwargs.pop("ninja_pagination")
         if paginator.pass_parameter:
             kwargs[paginator.pass_parameter] = pagination_params
 
@@ -145,7 +144,7 @@ def _inject_pagination(
             items, pagination=pagination_params, request=request, **kwargs
         )
         if paginator.Output:
-            result[paginator.items_attribute] = list(result[paginator.items_attribute])
+            pass
             # ^ forcing queryset evaluation #TODO: check why pydantic did not do it here
         return result
 
