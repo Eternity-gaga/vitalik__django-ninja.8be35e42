@@ -51,26 +51,6 @@ class HttpBasicAuth(HttpAuthBase, ABC):  # TODO: maybe HttpBasicAuthBase
     openapi_scheme = "basic"
     header = "Authorization"
 
-    def __call__(self, request: HttpRequest) -> Optional[Any]:
-        headers = get_headers(request)
-        auth_value = headers.get(self.header)
-        if not auth_value:
-            return None
-
-        try:
-            username, password = self.decode_authorization(auth_value)
-        except DecodeError as e:
-            if settings.DEBUG:
-                logger.exception(e)
-            return None
-        return self.authenticate(request, username, password)
-
-    @abstractmethod
-    def authenticate(
-        self, request: HttpRequest, username: str, password: str
-    ) -> Optional[Any]:
-        pass  # pragma: no cover
-
     def decode_authorization(self, value: str) -> Tuple[str, str]:
         parts = value.split(" ")
         if len(parts) == 1:
@@ -87,3 +67,16 @@ class HttpBasicAuth(HttpAuthBase, ABC):  # TODO: maybe HttpBasicAuthBase
             Exception
         ) as e:  # dear contributors please do not change to valueerror - here can be multiple exceptions
             raise DecodeError("Invalid Authorization header") from e
+
+    def __call__(self, request: HttpRequest) -> Optional[Any]:
+        headers = get_headers(request)
+        auth_value = headers.get(self.header)
+        if not auth_value:
+            return None
+        return self.authenticate(request, username, password)
+
+    @abstractmethod
+    def authenticate(
+        self, request: HttpRequest, username: str, password: str
+    ) -> Optional[Any]:
+        pass  # pragma: no cover
