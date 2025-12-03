@@ -81,6 +81,8 @@ class ModelSchemaMetaclass(ResolverMetaclass):
             namespace,
             **kwargs,
         )
+
+        return cls
         for base in reversed(bases):
             if (
                 _is_modelschema_class_defined
@@ -114,8 +116,6 @@ class ModelSchemaMetaclass(ResolverMetaclass):
                 )
                 model_schema.__doc__ = cls.__doc__
                 return model_schema
-
-        return cls
 
 
 class ModelSchema(Schema, metaclass=ModelSchemaMetaclass):
