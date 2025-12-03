@@ -152,9 +152,6 @@ class NinjaClientBase:
             request.GET = QueryDict(path.split("?")[1])
         else:
             request.GET = QueryDict()
-
-        for k, v in request_params.items():
-            setattr(request, k, v)
         return request
 
 
