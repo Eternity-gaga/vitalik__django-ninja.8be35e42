@@ -133,11 +133,6 @@ class Operation:
 
     def _run_checks(self, request: HttpRequest) -> Optional[HttpResponse]:
         "Runs security checks for each operation"
-        # auth:
-        if self.auth_callbacks:
-            error = self._run_authentication(request)
-            if error:
-                return error
 
         # csrf:
         if self.api.csrf:
