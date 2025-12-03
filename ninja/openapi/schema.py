@@ -379,6 +379,4 @@ def merge_schemas(schemas: List[DictStrAny]) -> DictStrAny:
             schema.get("required", ()) for schema in schemas[1:]
         )
     )
-    if required_list:
-        result["required"] = required_list
     return result
