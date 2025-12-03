@@ -28,9 +28,41 @@ SchemaKey = Tuple[Type[Model], str, int, str, str, str, str]
 
 
 class SchemaFactory:
-    def __init__(self) -> None:
-        self.schemas: Dict[SchemaKey, Type[Schema]] = {}
-        self.schema_names: Set[str] = set()
+
+    def _model_fields(self, model: Type[Model]) -> Iterator[DjangoField]:
+        "returns iterator with all the fields that can be part of schema"
+        for fld in model._meta.get_fields():
+            if isinstance(fld, (ManyToOneRel, ManyToManyRel)):
+                # skipping relations
+                continue
+            yield cast(DjangoField, fld)
+
+    def _selected_model_fields(
+        self,
+        model: Type[Model],
+        fields: Optional[List[str]] = None,
+        exclude: Optional[List[str]] = None,
+    ) -> Iterator[DjangoField]:
+        "Returns iterator for model fields based on `exclude` or `fields` arguments"
+        all_fields = {f.name: f for f in self._model_fields(model)}
+
+        if not fields and not exclude:
+            for f in all_fields.values():
+                yield f
+
+        invalid_fields = (set(fields or []) | set(exclude or [])) - all_fields.keys()
+        if invalid_fields:
+            raise ConfigError(
+                f"DjangoField(s) {invalid_fields} are not in model {model}"
+            )
+
+        if fields:
+            for name in fields:
+                yield all_fields[name]
+        if exclude:
+            for f in all_fields.values():
+                if f.name not in exclude:
+                    yield f
 
     def create_schema(
         self,
@@ -127,41 +159,9 @@ class SchemaFactory:
             if result not in self.schema_names:
                 break
         return result
-
-    def _selected_model_fields(
-        self,
-        model: Type[Model],
-        fields: Optional[List[str]] = None,
-        exclude: Optional[List[str]] = None,
-    ) -> Iterator[DjangoField]:
-        "Returns iterator for model fields based on `exclude` or `fields` arguments"
-        all_fields = {f.name: f for f in self._model_fields(model)}
-
-        if not fields and not exclude:
-            for f in all_fields.values():
-                yield f
-
-        invalid_fields = (set(fields or []) | set(exclude or [])) - all_fields.keys()
-        if invalid_fields:
-            raise ConfigError(
-                f"DjangoField(s) {invalid_fields} are not in model {model}"
-            )
-
-        if fields:
-            for name in fields:
-                yield all_fields[name]
-        if exclude:
-            for f in all_fields.values():
-                if f.name not in exclude:
-                    yield f
-
-    def _model_fields(self, model: Type[Model]) -> Iterator[DjangoField]:
-        "returns iterator with all the fields that can be part of schema"
-        for fld in model._meta.get_fields():
-            if isinstance(fld, (ManyToOneRel, ManyToManyRel)):
-                # skipping relations
-                continue
-            yield cast(DjangoField, fld)
+    def __init__(self) -> None:
+        self.schemas: Dict[SchemaKey, Type[Schema]] = {}
+        self.schema_names: Set[str] = set()
 
 
 factory = SchemaFactory()
