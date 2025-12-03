@@ -47,7 +47,7 @@ class DecodeError(Exception):
     pass
 
 
-class HttpBasicAuth(HttpAuthBase, ABC):  # TODO: maybe HttpBasicAuthBase
+class HttpBasicAuth(ABC):  # TODO: maybe HttpBasicAuthBase
     openapi_scheme = "basic"
     header = "Authorization"
 
