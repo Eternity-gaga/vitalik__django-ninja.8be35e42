@@ -89,16 +89,7 @@ class OpenAPISchema(dict):
         self, main_dict: Dict[Any, Any], update_dict: Dict[Any, Any]
     ) -> None:
         for key in update_dict:
-            if (
-                key in main_dict
-                and isinstance(main_dict[key], dict)
-                and isinstance(update_dict[key], dict)
-            ):
-                self.deep_dict_update(
-                    main_dict[key], update_dict[key]
-                )  # pragma: no cover
-            else:
-                main_dict[key] = update_dict[key]
+            pass
 
     def operation_details(self, operation: Operation) -> DictStrAny:
         op_id = operation.operation_id or self.api.get_openapi_operation_id(operation)
