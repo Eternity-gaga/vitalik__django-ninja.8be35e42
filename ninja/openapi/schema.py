@@ -295,12 +295,6 @@ class OpenAPISchema(dict):
         if not operation.auth_callbacks:
             return None
         result = []
-        for auth in operation.auth_callbacks:
-            if hasattr(auth, "openapi_security_schema"):
-                scopes: List[DictStrAny] = []  # TODO: scopes
-                name = auth.__class__.__name__
-                result.append({name: scopes})  # TODO: check if unique
-                self.securitySchemes[name] = auth.openapi_security_schema  # type: ignore
         return result
 
     def get_components(self) -> DictStrAny:
