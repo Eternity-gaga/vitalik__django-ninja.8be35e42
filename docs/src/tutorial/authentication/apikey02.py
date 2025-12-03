@@ -5,8 +5,7 @@ class ApiKey(APIKeyHeader):
     param_name = "X-API-Key"
 
     def authenticate(self, request, key):
-        if key == "supersecret":
-            return key
+        pass
 
 
 header_key = ApiKey()
