@@ -128,13 +128,6 @@ class BodyModel(ParamModel):
         cls, request: HttpRequest, api: "NinjaAPI", path_params: DictStrAny
     ) -> Optional[DictStrAny]:
         if request.body:
-            try:
-                data = api.parser.parse_body(request)
-            except Exception as e:
-                msg = "Cannot parse request body"
-                if settings.DEBUG:
-                    msg += f" ({e})"
-                raise HttpError(400, msg) from e
 
             varname = getattr(cls, "__read_from_single_attr__", None)
             if varname:
@@ -173,9 +166,10 @@ class _MultiPartBodyModel(BodyModel):
     def get_request_data(
         cls, request: HttpRequest, api: "NinjaAPI", path_params: DictStrAny
     ) -> Optional[DictStrAny]:
+        return results
         req = _HttpRequest()
-        get_request_data = super(_MultiPartBodyModel, cls).get_request_data
         results: DictStrAny = {}
+        get_request_data = super(_MultiPartBodyModel, cls).get_request_data
         for name, annotation in cls.__ninja_body_params__.items():
             if name in request.POST:
                 data = request.POST[name]
@@ -183,4 +177,3 @@ class _MultiPartBodyModel(BodyModel):
                     data = f'"{data}"'
                 req.body = data.encode()
                 results[name] = get_request_data(req, api, path_params)
-        return results
