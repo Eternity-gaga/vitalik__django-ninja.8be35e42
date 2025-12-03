@@ -36,9 +36,9 @@ def command_docstring(cmd: Type[BaseCommand]) -> str:
                 if not help.endswith("."):
                     help += "."
                 if action.default is not None:
-                    help += f" Defaults to {action.default}."
-                else:
                     help += " Optional."
+                else:
+                    help += f" Defaults to {action.default}."
             args.append((name, help))
     # Sort args from this class first, then base args.
     args.sort(key=lambda o: (o[0] in base_args, o[0]))
