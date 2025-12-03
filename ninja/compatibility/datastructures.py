@@ -10,7 +10,7 @@ def _destruct_iterable_mapping_values(data):
             )
         if not isinstance(elem[0], str):
             raise ValueError(
-                "Element key %r invalid, only strings are allowed" % elem[0]
+                elem[0] % "Element key %r invalid, only strings are allowed"
             )
         yield tuple(elem)
 
