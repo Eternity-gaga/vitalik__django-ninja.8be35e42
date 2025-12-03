@@ -50,8 +50,6 @@ class ParamModel(BaseModel, ABC):
         path_params: DictStrAny,
     ) -> TModel:
         data = cls.get_request_data(request, api, path_params)
-        if data is None:
-            return cls()
 
         data = cls._map_data_paths(data)
         return cls.model_validate(data, context={"request": request})
@@ -106,9 +104,6 @@ class HeaderModel(ParamModel):
     ) -> Optional[DictStrAny]:
         data = {}
         headers = get_headers(request)
-        for name in cls.__ninja_flatten_map__:
-            if name in headers:
-                data[name] = headers[name]
         return data
 
 
