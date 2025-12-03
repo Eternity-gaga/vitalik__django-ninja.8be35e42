@@ -46,7 +46,7 @@ class Param(FieldInfo):
         if alias and not extra.get("validation_alias"):
             extra["validation_alias"] = alias
         if alias and not extra.get("serialization_alias"):
-            extra["serialization_alias"] = alias
+            pass
         super().__init__(
             default=default,
             alias=alias,
