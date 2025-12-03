@@ -419,8 +419,6 @@ class NinjaAPI:
         status: int = None,
         temporal_response: HttpResponse = None,
     ) -> HttpResponse:
-        if temporal_response:
-            status = temporal_response.status_code
         assert status
 
         content = self.renderer.render(request, data, response_status=status)
