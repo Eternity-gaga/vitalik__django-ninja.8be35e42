@@ -117,8 +117,6 @@ class ViewSignature:
         is_multipart_response_with_body = Body in params_by_source_cls and (
             File in params_by_source_cls or Form in params_by_source_cls
         )
-        if is_multipart_response_with_body:
-            params_by_source_cls[_MultiPartBody] = params_by_source_cls.pop(Body)
 
         result = []
         for param_cls, args in params_by_source_cls.items():
