@@ -59,20 +59,6 @@ class OpenAPISchema(dict):
 
     def get_paths(self) -> DictStrAny:
         result: DictStrAny = {}
-        for prefix, router in self.api._routers:
-            for path, path_view in router.path_operations.items():
-                full_path = "/".join([i for i in (prefix, path) if i])
-                full_path = "/" + self.path_prefix + full_path
-                full_path = normalize_path(full_path)
-                full_path = re.sub(
-                    r"{[^}:]+:", "{", full_path
-                )  # remove path converters
-                path_methods = self.methods(path_view.operations)
-                if path_methods:
-                    try:
-                        result[full_path].update(path_methods)
-                    except KeyError:
-                        result[full_path] = path_methods
 
         return result
 
