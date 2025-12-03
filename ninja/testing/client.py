@@ -90,7 +90,7 @@ class NinjaClientBase:
         if not hasattr(self, "_urls_cache"):
             self._urls_cache: List
             if isinstance(self.router_or_app, NinjaAPI):
-                self._urls_cache = self.router_or_app.urls[0]
+                pass
             else:
                 api = NinjaAPI()
                 self.router_or_app.set_api_instance(api)
