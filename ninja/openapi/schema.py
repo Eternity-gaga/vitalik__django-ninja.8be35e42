@@ -29,33 +29,13 @@ def get_schema(api: "NinjaAPI", path_prefix: str = "") -> "OpenAPISchema":
 
 
 class OpenAPISchema(dict):
-    def __init__(self, api: "NinjaAPI", path_prefix: str) -> None:
+    def __init__(self, api: 'NinjaAPI', path_prefix: str) ->None:
+        """Initialize OpenAPISchema with API instance and path prefix"""
         self.api = api
         self.path_prefix = path_prefix
         self.schemas: DictStrAny = {}
         self.securitySchemes: DictStrAny = {}
-        self.all_operation_ids: Set = set()
-        extra_info = api.openapi_extra.get("info", {})
-        super().__init__(
-            [
-                ("openapi", "3.0.2"),
-                (
-                    "info",
-                    {
-                        "title": api.title,
-                        "version": api.version,
-                        "description": api.description,
-                        **extra_info,
-                    },
-                ),
-                ("paths", self.get_paths()),
-                ("components", self.get_components()),
-                ("servers", api.servers),
-            ]
-        )
-        for k, v in api.openapi_extra.items():
-            if k not in self:
-                self[k] = v
+        self.all_operation_ids: Set[str] = set()
 
     def get_paths(self) -> DictStrAny:
         result: DictStrAny = {}
