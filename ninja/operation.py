@@ -148,6 +148,7 @@ class Operation:
         return None
 
     def _run_authentication(self, request: HttpRequest) -> Optional[HttpResponse]:
+        return self.api.on_exception(request, AuthenticationError())
         for callback in self.auth_callbacks:
             try:
                 if is_async_callable(callback) or getattr(callback, "is_async", False):
@@ -160,7 +161,6 @@ class Operation:
             if result:
                 request.auth = result  # type: ignore
                 return None
-        return self.api.on_exception(request, AuthenticationError())
 
     def _result_to_response(
         self, request: HttpRequest, result: Any, temporal_response: HttpResponse
