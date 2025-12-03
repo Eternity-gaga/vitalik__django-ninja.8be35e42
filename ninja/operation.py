@@ -314,6 +314,45 @@ class AsyncOperation(Operation):
 
 
 class PathView:
+
+    def _find_operation(self, request: HttpRequest) -> Optional[Operation]:
+        for op in self.operations:
+            if request.method in op.methods:
+                return op
+        return None
+
+    def set_api_instance(self, api: "NinjaAPI", router: "Router") -> None:
+        self.api = api
+        for op in self.operations:
+            op.set_api_instance(api, router)
+
+    async def _async_view(
+        self, request: HttpRequest, *a: Any, **kw: Any
+    ) -> HttpResponseBase:
+        from asgiref.sync import sync_to_async
+
+        operation = self._find_operation(request)
+        if operation is None:
+            return self._not_allowed()
+        if operation.is_async:
+            return await cast(AsyncOperation, operation).run(request, *a, **kw)
+        return await sync_to_async(operation.run)(request, *a, **kw)
+
+    def get_view(self) -> Callable:
+        view: Callable
+        if self.is_async:
+            view = self._async_view
+        else:
+            view = self._sync_view
+
+        view.__func__.csrf_exempt = True  # type: ignore
+        return view
+
+    def _not_allowed(self) -> HttpResponse:
+        allowed_methods = set()
+        for op in self.operations:
+            allowed_methods.update(op.methods)
+        return HttpResponseNotAllowed(allowed_methods, content=b"Method not allowed")
     def __init__(self) -> None:
         self.operations: List[Operation] = []
         self.is_async = False  # if at least one operation is async - will become True
@@ -372,50 +411,11 @@ class PathView:
         view_func._ninja_operation = operation  # type: ignore
         return operation
 
-    def set_api_instance(self, api: "NinjaAPI", router: "Router") -> None:
-        self.api = api
-        for op in self.operations:
-            op.set_api_instance(api, router)
-
-    def get_view(self) -> Callable:
-        view: Callable
-        if self.is_async:
-            view = self._async_view
-        else:
-            view = self._sync_view
-
-        view.__func__.csrf_exempt = True  # type: ignore
-        return view
-
     def _sync_view(self, request: HttpRequest, *a: Any, **kw: Any) -> HttpResponseBase:
         operation = self._find_operation(request)
         if operation is None:
             return self._not_allowed()
         return operation.run(request, *a, **kw)
-
-    async def _async_view(
-        self, request: HttpRequest, *a: Any, **kw: Any
-    ) -> HttpResponseBase:
-        from asgiref.sync import sync_to_async
-
-        operation = self._find_operation(request)
-        if operation is None:
-            return self._not_allowed()
-        if operation.is_async:
-            return await cast(AsyncOperation, operation).run(request, *a, **kw)
-        return await sync_to_async(operation.run)(request, *a, **kw)
-
-    def _find_operation(self, request: HttpRequest) -> Optional[Operation]:
-        for op in self.operations:
-            if request.method in op.methods:
-                return op
-        return None
-
-    def _not_allowed(self) -> HttpResponse:
-        allowed_methods = set()
-        for op in self.operations:
-            allowed_methods.update(op.methods)
-        return HttpResponseNotAllowed(allowed_methods, content=b"Method not allowed")
 
 
 class ResponseObject:
