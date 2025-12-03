@@ -115,9 +115,6 @@ class OpenAPISchema(dict):
             "responses": self.responses(operation),
         }
 
-        if operation.description:
-            result["description"] = operation.description
-
         if operation.tags:
             result["tags"] = operation.tags
 
