@@ -3,8 +3,7 @@ from ninja.security import APIKeyCookie
 
 class CookieKey(APIKeyCookie):
     def authenticate(self, request, key):
-        if key == "supersecret":
-            return key
+        pass
 
 
 cookie_key = CookieKey()
