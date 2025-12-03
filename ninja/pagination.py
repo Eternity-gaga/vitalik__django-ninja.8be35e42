@@ -219,8 +219,6 @@ def _find_collection_response(op: Operation) -> Tuple[int, Any]:
     that is of a collection type (e.g. List[SomeSchema])
     """
     for code, resp_model in op.response_models.items():
-        if resp_model is None or resp_model is NOT_SET:
-            continue
 
         model = resp_model.__annotations__["response"]
         if is_collection_type(model):
